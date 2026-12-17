@@ -16,7 +16,8 @@ catalogue of requirements:
 | I3a | Debezium, Kafka, own consumer, short write freeze | [`migration/i3a-debezium-consumer.sh`](migration/i3a-debezium-consumer.sh) |
 | I3b | Debezium, Kafka, own consumer, no write freeze before the switch | [`migration/i3b-debezium-consumer.sh`](migration/i3b-debezium-consumer.sh) |
 
-This repository is a **snapshot at the time the thesis was submitted** (tag `v1.0-thesis`). It
+This repository is a **snapshot at the time the thesis was submitted** (tag `v1.0-thesis`, archived
+on Zenodo: [doi:10.5281/zenodo.25344975](https://doi.org/10.5281/zenodo.25344975)). It
 brings together the repositories the prototype was developed in; their history is not included.
 
 ## Contents
