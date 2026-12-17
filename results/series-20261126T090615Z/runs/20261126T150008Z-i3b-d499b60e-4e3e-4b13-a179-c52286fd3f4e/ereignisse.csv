@@ -1,0 +1,10 @@
+zeit_utc,ereignis,details
+2026-11-26T15:02:11.537Z,lauf_start,"i3b"
+2026-11-26T15:05:29.218Z,anfangskopie_start,"i3b: source connector created, snapshot"
+2026-11-26T15:20:36.669Z,anfangskopie_ende,"snapshot, start marker and a lag of 0 ms: 907 s"
+2026-11-26T15:22:44.688Z,umschalten_start,"router to the target, the source is written until it is frozen"
+2026-11-26T15:22:47.874Z,umschalten_ende,"answers carry X-Database: target"
+2026-11-26T15:22:48.059Z,schreibstopp,"i3b: the source refuses writes, 3 s after the flip"
+2026-11-26T15:22:52.246Z,lag_null,"i3b: the consumer has applied the end marker, 5 s after the freeze of the source"
+2026-11-26T15:22:53.340Z,trigger_entfernt,"i3b: snapshot exported, triggers dropped in 1 attempt(s) and 165 ms in the database, 1 s after the end marker"
+2026-11-26T15:25:05.720Z,lauf_ende,"i3b"

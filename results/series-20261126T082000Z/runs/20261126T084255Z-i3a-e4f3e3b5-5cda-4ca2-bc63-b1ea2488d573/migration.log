@@ -1,0 +1,44 @@
+08:47:05  checking the preconditions
+08:47:14  foreign keys of an earlier run validated on the empty target: 11
+08:47:14  schema version 1 on both sides, target empty, run 20261126084705
+08:47:15  marker table and publication i3_20261126084705 on the source
+08:47:15  schema migration on the target
+08:47:54  Kafka Connect is up
+08:48:10  the consumer runs (run i3a-20261126084705, topics i3-20261126084705.*)
+08:48:10  event anfangskopie_start (i3a: source connector created, snapshot)
+08:48:11  source connector i3-source-20261126084705 runs
+08:48:11  waiting for the snapshot (the source keeps taking writes)
+08:48:23  start marker inserted
+08:48:23  probe of the lag started (one row per 1 s in migration.marker of the source)
+08:48:23  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 214160 B
+08:48:35  consumer SNAPSHOT, snapshot rows 6768, lag 0 ms, slot reserved, held back 395336 B
+08:48:47  consumer SNAPSHOT, snapshot rows 36039, lag 0 ms, slot reserved, held back 611840 B
+08:48:58  consumer SNAPSHOT, snapshot rows 153651, lag 0 ms, slot reserved, held back 714456 B
+08:49:10  consumer SNAPSHOT, snapshot rows 209180, lag 0 ms, slot reserved, held back 937128 B
+08:49:21  consumer SNAPSHOT, snapshot rows 210271, lag 0 ms, slot reserved, held back 674272 B
+08:49:33  consumer SNAPSHOT, snapshot rows 211529, lag 0 ms, slot reserved, held back 318376 B
+08:49:44  consumer SNAPSHOT, snapshot rows 212688, lag 0 ms, slot reserved, held back 224288 B
+08:49:55  consumer STREAM, snapshot rows 212908, lag 0 ms, slot reserved, held back 144376 B
+08:50:07  consumer STREAM, snapshot rows 212908, lag 0 ms, slot reserved, held back 367848 B
+08:50:07  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 117 s)
+08:50:08  note k4_fk_verletzungen_mitte (0)
+08:50:08  K4 in the middle of the stream: 0 foreign key violations on the target (1 s)
+08:50:08  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+08:52:12  event abbruch (i3a: aborted on request at after_hold (ABORT_AT), the source stays leading)
+08:52:12  probe of the lag stopped
+08:52:12  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+08:52:13  the consumer stopped
+08:52:20  topic __debezium-heartbeat.i3-20261126084705 deleted
+08:52:21  topic i3-20261126084705.migration.marker deleted
+08:52:21  topic i3-20261126084705.notifications deleted
+08:52:21  topic i3-20261126084705.public.app_user deleted
+08:52:22  topic i3-20261126084705.public.attachment deleted
+08:52:22  topic i3-20261126084705.public.folder deleted
+08:52:22  topic i3-20261126084705.public.label deleted
+08:52:22  topic i3-20261126084705.public.mailbox deleted
+08:52:23  topic i3-20261126084705.public.message deleted
+08:52:23  topic i3-20261126084705.public.message_label deleted
+08:52:23  topic i3-20261126084705.public.message_recipient deleted
+08:52:24  topic i3-20261126084705.transaction deleted
+08:52:24  Kafka Connect stopped
+08:52:25  slots left on the source: 0

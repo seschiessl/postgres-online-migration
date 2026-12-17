@@ -1,0 +1,21 @@
+03:51:13  checking the preconditions
+03:51:17  schema version 1 on both sides, target empty, rights fine
+03:51:17  the token from az is valid for 2576 s
+03:51:17  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+03:51:17  event schreibstopp (i0: offline, writes refused until the target answers)
+03:51:17  event anfangskopie_start (pg_dump | pg_restore, data only)
+03:51:17  starting the Job i0-restore-20261126-035113 in aks-proto-target-gerwestce/migration-jobs
+03:53:27  event anfangskopie_ende (copy took 130 s)
+03:53:27  event lag_null (i0: no replication, the dump is the whole state)
+03:53:27  counting the rows on both sides
+03:53:28  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=50709,message_label=16529,message_recipient=126226
+03:53:28  snapshot 00000025-00000E55-1 of the target exported
+03:53:28  event umschalten_start (router to the target)
+03:53:29  router now: target
+03:53:29  event umschalten_ende (answers carry X-Database: target)
+03:53:29  downtime of the writes: 132 s (from the write freeze to the router switch)
+03:53:29  waiting for the end of the load before the checks
+03:55:31  consistency check 3ec3ec87-12b9-49c2-bfcf-239c64985be4 in snapshot 00000025-00000E55-1
+03:56:38  note konsistenz_ergebnis (ok)
+03:56:38  note konsistenz_s (67)
+03:56:38  consistency check: ok (67 s)

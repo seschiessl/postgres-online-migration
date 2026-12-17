@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: migration-router
+  namespace: migration-router
+spec:
+  # One instance: the state (source or target) lives in the pod, a second one would have its own.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: migration-router
+  template:
+    metadata:
+      labels:
+        app: migration-router
+      annotations:
+        # nginx.conf is mounted as a file, which nginx does not read again by itself: change this when the configuration
+        # changes, so that the pod is replaced (a change of the active state files is not a change of the configuration).
+        config-revision: "2"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          # The image of the web pages, without ours: nginx without root. Pinned by digest, Renovate proposes new ones.
+          image: nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+          # The pod starts in the state source (a restart is a switch back).
+          command: ["/bin/sh", "-c"]
+          args: ["cp /config/active-source.conf /tmp/active.conf && exec nginx -g 'daemon off;'"]
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+            - name: config
+              mountPath: /config
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: migration-router

@@ -1,0 +1,25 @@
+# The web page of the administration of the mailbox application (repository app-administration). Wave 3: after the Gateway and its routes exist.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app-administration
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:seschiessl/argocd-proto.git
+    targetRevision: HEAD
+    path: clusters/environment/app-administration
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: app-administration
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

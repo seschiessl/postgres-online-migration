@@ -1,0 +1,9 @@
+zeit_utc,ereignis,details
+2026-11-26T09:24:22.423Z,lauf_start,"i0"
+2026-11-26T09:26:32.706Z,schreibstopp,"i0: offline, writes refused until the target answers"
+2026-11-26T09:26:32.785Z,anfangskopie_start,"pg_dump | pg_restore, data only"
+2026-11-26T09:41:07.064Z,anfangskopie_ende,"copy took 874 s"
+2026-11-26T09:41:07.154Z,lag_null,"i0: no replication, the dump is the whole state"
+2026-11-26T09:41:08.717Z,umschalten_start,"router to the target"
+2026-11-26T09:41:12.128Z,umschalten_ende,"answers carry X-Database: target"
+2026-11-26T09:43:12.780Z,lauf_ende,"i0"

@@ -1,0 +1,6 @@
+zeit_utc,ereignis,details
+2026-11-26T08:22:40.154Z,lauf_start,"i1"
+2026-11-26T08:24:51.468Z,anfangskopie_start,"create subscription, copy_data"
+2026-11-26T08:25:34.925Z,anfangskopie_ende,"copy took 43 s"
+2026-11-26T08:27:39.684Z,abbruch,"i1: aborted on request at after_hold (ABORT_AT), the source stays leading"
+2026-11-26T08:29:39.987Z,lauf_ende,"i1"

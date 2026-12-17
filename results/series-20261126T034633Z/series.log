@@ -1,0 +1,1617 @@
+03:46:35  === round 1 of 5: i0 ===
+03:46:35  baseline: router to the source, writes on, databases reset
+03:46:36  router now: source
+03:46:36  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+03:46:37  seeding 1gb (run d81f8c79-0334-4d0f-b8f8-ba7a4d4d3ac6)
+03:47:03  seeded: 1.48 GB
+03:47:04  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+03:47:04  load run 9ad8d56a-dfec-4e22-b5c4-d090242919f2
+03:49:07  event lauf_start (i0)
+03:49:13  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.47 GB
+03:49:13  load before the migration: 120 s
+03:51:13  checking the preconditions
+03:51:17  schema version 1 on both sides, target empty, rights fine
+03:51:17  the token from az is valid for 2576 s
+03:51:17  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+03:51:17  event schreibstopp (i0: offline, writes refused until the target answers)
+03:51:17  event anfangskopie_start (pg_dump | pg_restore, data only)
+03:51:17  starting the Job i0-restore-20261126-035113 in aks-proto-target-gerwestce/migration-jobs
+03:53:27  event anfangskopie_ende (copy took 130 s)
+03:53:27  event lag_null (i0: no replication, the dump is the whole state)
+03:53:27  counting the rows on both sides
+03:53:28  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=50709,message_label=16529,message_recipient=126226
+03:53:28  snapshot 00000025-00000E55-1 of the target exported
+03:53:28  event umschalten_start (router to the target)
+03:53:29  router now: target
+03:53:29  event umschalten_ende (answers carry X-Database: target)
+03:53:29  downtime of the writes: 132 s (from the write freeze to the router switch)
+03:53:29  waiting for the end of the load before the checks
+03:53:30  load after the migration: 120 s
+03:55:30  event lauf_ende (i0)
+03:55:31  consistency check 3ec3ec87-12b9-49c2-bfcf-239c64985be4 in snapshot 00000025-00000E55-1
+03:56:38  note konsistenz_ergebnis (ok)
+03:56:38  note konsistenz_s (67)
+03:56:38  consistency check: ok (67 s)
+03:56:38  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1061,"found":1061,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+03:56:39  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T034704Z-i0-9ad8d56a-dfec-4e22-b5c4-d090242919f2
+{"errorsByCode":{"503":644},"failed":644,"reads":{"failed":0,"latencyMs":{"max":24.5,"p50":3.9,"p95":6.4,"p99":8.7},"requests":5788},"requests":7713,"requestsByDatabase":{"quelle":5292,"ziel":2421},"writes":{"failed":644,"latencyMs":{"max":232.8,"p50":7.1,"p95":13.3,"p99":16.9},"requests":1925}}
+i0,1,1,20261126T034704Z-i0-9ad8d56a-dfec-4e22-b5c4-d090242919f2,0,2f5a7fc,1473459903,122062209024,18.6,18.6,129.8,,,132.3,132.3,131.5,1,131.2,7713,5788,1925,0,644,0,33.455,100,644,0,0,0,0,3.3,4.8,6.3,7.4,9.5,11.7,3.5,8.5,9.7,3.5,6.7,9.8,,,,3.5,6.7,9.8,,,,,,,,,,3.5,6.7,10,15.1,19.4,19.4,3.5,6.7,10.3,5.2,6.6,8.6,11.1,15.3,71.1,5.5,12.8,15.9,20,15.13,,15.13,20,0.788,0.757,,,1061,1061,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,,,,,,,,,,,,,,,0,,,,,,,,,,,,,,0,1,1,1,1,1,1,,,,,1,,1
+03:56:39  === round 1 of 5: i1 ===
+03:56:39  baseline: router to the source, writes on, databases reset
+03:56:42  router now: source
+03:56:42  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+03:56:43  seeding 1gb (run b8d3b3db-b9d1-464a-978d-aa29691a8823)
+03:57:09  seeded: 1.48 GB
+03:57:10  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+03:57:10  load run ef8dc4ad-5d6e-4cf7-8bb1-819959a3859f
+03:59:13  event lauf_start (i1)
+03:59:19  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.47 GB
+03:59:19  load before the migration: 120 s
+04:01:20  checking the preconditions
+04:01:25  schema version 1 on both sides, target empty, no replication objects, owner of the tables "id-mailbox-proto-source-gerwestce-001"
+04:01:25  publication i1_pub on the source (with migration.marker for the probe)
+04:01:25  event anfangskopie_start (create subscription, copy_data)
+psql:<stdin>:1: NOTICE:  created replication slot "i1_sub" on publisher
+04:01:26  subscription i1_sub on the target
+04:01:26  probe of the lag started (one row per 1 s in migration.marker of the source)
+04:01:26  waiting for the copy of the tables (the source keeps taking writes)
+04:01:36  tables ready 8/9, slot reserved, lag 7720 B, held back 133272 B
+04:01:47  tables ready 8/9, slot reserved, lag 14208 B, held back 53472 B
+04:01:58  tables ready 8/9, slot reserved, lag 7376 B, held back 215656 B
+04:02:08  tables ready 8/9, slot reserved, lag 9256 B, held back 143160 B
+04:02:19  tables ready 9/9, slot reserved, lag 0 B, held back 321720 B
+04:02:19  event anfangskopie_ende (copy took 54 s)
+04:02:19  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+04:04:24  waiting for a lag below 262144 B
+04:04:24  lag 9008 B
+04:04:25  the token from az is valid for 1788 s
+04:04:25  probe of the lag stopped
+04:04:25  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+04:04:25  event schreibstopp (i1: writes refused until the router points to the target)
+04:04:27  final position of the source: BA/291939F0
+04:04:27  event lag_null (i1: the target has everything up to BA/291939F0, 2 s after the freeze)
+04:04:28  copying the values of the sequences
+04:04:28  counting the rows on both sides
+04:04:28  counting took 0 s
+04:04:28  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51200,message_label=16529,message_recipient=127207
+04:04:28  snapshot 0000002C-000067E2-1 of the target exported
+04:04:28  event umschalten_start (router to the target)
+04:04:30  router now: target
+04:04:30  event umschalten_ende (answers carry X-Database: target)
+04:04:30  downtime of the writes: 5 s (from the write freeze to the router switch)
+04:04:30  arrivals of the probe: 179 rows in verzoegerung.csv
+04:04:30  removing the subscription, the slot, the publication and the schemas migration
+04:04:32  slots left on the source: 0
+04:04:32  waiting for the end of the load before the checks
+04:04:33  load after the migration: 120 s
+04:06:33  event lauf_ende (i1)
+04:06:39  consistency check b3aefb87-db2b-4381-923e-a3ac96520359 in snapshot 0000002C-000067E2-1
+04:07:51  note konsistenz_ergebnis (ok)
+04:07:51  note konsistenz_s (72)
+04:07:51  consistency check: ok (72 s)
+04:07:52  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1537,"found":1537,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+04:07:53  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T035710Z-i1-ef8dc4ad-5d6e-4cf7-8bb1-819959a3859f
+{"errorsByCode":{"503":22},"failed":22,"reads":{"failed":0,"latencyMs":{"max":18.1,"p50":3.7,"p95":6.1,"p99":7.7},"requests":6650},"requests":8851,"requestsByDatabase":{"quelle":6384,"ziel":2467},"writes":{"failed":22,"latencyMs":{"max":20.4,"p50":8.2,"p95":12.6,"p99":14.4},"requests":2201}}
+i1,1,1,20261126T035710Z-i1-ef8dc4ad-5d6e-4cf7-8bb1-819959a3859f,0,2f5a7fc,1473492671,122118438912,18.6,18.6,54,125.7,2.5,5.1,5.1,4.3,1,4.1,8851,6650,2201,0,22,0,1,100,22,0,0,0,0,3.4,5,6.5,7.6,9.7,11.2,3.6,8.8,10.3,3.4,5.5,7.2,7.8,10.3,14.4,3.6,9.2,10.9,3.4,4.9,6.1,7.7,10,11.5,3.6,8.8,10,3.7,7.2,18.1,13.5,16.5,16.5,3.8,12.3,18.1,5.2,6.7,9,11.1,13.5,15.8,5.5,12.4,13.7,20,20,20,15.81,20,1.045,1,1,1,1537,1537,0,0,0,0,ok,72,8,0,0,0,0,0,0,0,0,,,179,1.01,895,6,5,1,,5316416,33944,185,1.01,0.004,0,,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+04:07:53  === round 1 of 5: i2 ===
+04:07:53  baseline: router to the source, writes on, databases reset
+04:07:56  router now: source
+04:07:56  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+04:07:57  seeding 1gb (run add8bca1-0585-433d-ac29-95cd0ab98123)
+04:08:28  seeded: 1.48 GB
+04:08:28  the token from az is valid for 1545 s
+04:08:29  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+04:08:29  load run 30c4b096-f6be-491d-b3b6-f9ab86b881ea
+04:10:32  event lauf_start (i2)
+04:10:38  setup recorded: PostgreSQL 18.6, free storage of the source 114 GiB, data 1.47 GB
+04:10:38  load before the migration: 120 s
+04:12:38  the token from az is valid for 1295 s
+04:12:38  checking the preconditions
+04:12:46  schema version 1 on both sides, target empty, run 20261126041238
+04:12:47  publication i2_20261126041238 on the source (with migration.marker for the probe)
+04:12:48  foreign keys of the target dropped for the copy: 11
+04:13:31  Kafka Connect is up
+04:13:32  event anfangskopie_start (i2: source connector and JDBC sink created, snapshot)
+04:13:34  source connector i2-source-20261126041238 runs
+04:13:43  sink connector i2-sink-20261126041238 runs
+04:13:43  probe of the lag started (one row per 1 s in migration.marker of the source)
+04:13:43  waiting for the snapshot (the source keeps taking writes)
+04:13:56  snapshot running, sink lag 3734 records, slot reserved, held back 5793760 B
+04:14:11  snapshot running, sink lag 22004 records, slot reserved, held back 6018432 B
+04:14:26  snapshot running, sink lag 24291 records, slot reserved, held back 6266480 B
+04:14:42  snapshot running, sink lag 48018 records, slot reserved, held back 6813696 B
+04:14:57  snapshot running, sink lag 96196 records, slot reserved, held back 7569792 B
+04:15:09  Debezium has read the snapshot
+04:15:12  snapshot 1, sink lag 38629 records, slot reserved, held back 8210048 B
+04:15:27  snapshot 1, sink lag 2569 records, slot reserved, held back 463336 B
+04:15:42  snapshot 1, sink lag 81 records, slot reserved, held back 880328 B
+04:15:56  snapshot 1, sink lag 162 records, slot reserved, held back 459592 B
+04:15:58  event anfangskopie_ende (snapshot and sink: 146 s)
+04:15:58  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+04:17:58  the token from az is valid for 975 s
+04:17:58  probe of the lag stopped
+04:17:59  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+04:17:59  event schreibstopp (i2: writes refused until the router points to the target)
+04:18:01  final position of the source: BA/88616240 (inside one update that changes nothing)
+04:18:14  Debezium has confirmed BA/88616240 after 16 s
+04:18:23  event lag_null (i2: Debezium and the sink have everything up to BA/88616240, 24 s after the freeze)
+04:18:23  copying the values of the sequences
+04:18:23  foreign keys added back (NOT VALID) in 0 s
+04:18:23  counting the rows on both sides
+04:18:23  counting took 0 s
+04:18:23  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51567,message_label=16529,message_recipient=127930
+04:18:23  snapshot 00000015-00000737-1 of the target exported
+04:18:24  event umschalten_start (router to the target)
+04:18:27  router now: target
+04:18:27  event umschalten_ende (answers carry X-Database: target)
+04:18:27  arrivals of the probe: 255 rows in verzoegerung.csv
+04:18:27  downtime of the writes: 29 s (from the write freeze to the router switch)
+04:18:28  note fk_validierung_s (1)
+04:18:28  removing the connectors, the slot, the publication, the schemas migration and the topics of the run
+04:18:36  topic __debezium-heartbeat.i2-20261126041238 deleted
+04:18:36  topic i2-20261126041238.migration.marker deleted
+04:18:36  topic i2-20261126041238.public.app_user deleted
+04:18:36  topic i2-20261126041238.public.attachment deleted
+04:18:37  topic i2-20261126041238.public.folder deleted
+04:18:37  topic i2-20261126041238.public.label deleted
+04:18:37  topic i2-20261126041238.public.mailbox deleted
+04:18:37  topic i2-20261126041238.public.message deleted
+04:18:37  topic i2-20261126041238.public.message_label deleted
+04:18:37  topic i2-20261126041238.public.message_recipient deleted
+04:18:38  Kafka Connect stopped
+04:18:39  slots left on the source: 0
+04:18:39  waiting for the end of the load before the checks
+04:18:40  load after the migration: 120 s
+04:20:40  event lauf_ende (i2)
+04:20:47  consistency check 9a6aa8c0-2ac9-4a02-b01c-1e55aeaf2acf in snapshot 00000015-00000737-1
+04:21:54  note konsistenz_ergebnis (ok)
+04:21:54  note konsistenz_s (67)
+04:21:54  consistency check: ok (67 s)
+04:21:54  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1896,"found":1896,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+04:21:55  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T040829Z-i2-30c4b096-f6be-491d-b3b6-f9ab86b881ea
+{"errorsByCode":{"503":152},"failed":152,"reads":{"failed":0,"latencyMs":{"max":41.6,"p50":3.6,"p95":5.8,"p99":7.6},"requests":9189},"requests":12218,"requestsByDatabase":{"quelle":9545,"ziel":2673},"writes":{"failed":152,"latencyMs":{"max":29.5,"p50":7.9,"p95":12.2,"p99":13.7},"requests":3029}}
+i2,1,1,20261126T040829Z-i2-30c4b096-f6be-491d-b3b6-f9ab86b881ea,0,2f5a7fc,1473418943,122766761984,18.6,18.6,146.2,120.2,23.9,28.5,28.5,28,1,27.7,12218,9189,3029,0,152,0,5.018,100,152,0,0,0,0,3.4,4.7,5.9,7.7,9.6,10.8,3.6,8.7,9.8,3.3,4.9,6.2,7.7,9.9,11.4,3.5,8.6,10.2,3.3,4.9,6.4,7.7,10.2,12.7,3.5,8.9,10.6,3.6,6.9,10,13,13.5,13.5,3.6,7.2,12.1,5,6.6,8.6,10.9,13.3,16.7,5.3,12.1,13.5,20,20,19.99,14.69,20,0.989,1,1.023,0.999,1896,1896,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,,,255,1.01,79031,997,901,0,,8376904,8057888,285,1.01,0.007,0,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+04:21:55  === round 1 of 5: i3a ===
+04:21:55  baseline: router to the source, writes on, databases reset
+04:21:58  router now: source
+04:21:58  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+04:21:59  seeding 1gb (run 7a0c9eb5-ea2b-4d05-a630-b9ccc382a01b)
+04:22:25  seeded: 1.48 GB
+04:22:25  the token from az is valid for 708 s
+04:22:26  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+04:22:26  load run 6d9b796c-24a9-4c6e-9162-49fe8fc7f562
+04:24:30  event lauf_start (i3a)
+04:24:35  setup recorded: PostgreSQL 18.6, free storage of the source 114 GiB, data 1.47 GB
+04:24:35  load before the migration: 120 s
+04:26:35  the token from az is valid for 458 s
+04:26:35  checking the preconditions
+04:26:45  schema version 1 on both sides, target empty, run 20261126042635
+04:26:46  marker table and publication i3_20261126042635 on the source
+04:26:46  schema migration on the target
+04:27:25  Kafka Connect is up
+04:27:42  the consumer runs (run i3a-20261126042635, topics i3-20261126042635.*)
+04:27:42  event anfangskopie_start (i3a: source connector created, snapshot)
+04:27:44  source connector i3-source-20261126042635 runs
+04:27:44  waiting for the snapshot (the source keeps taking writes)
+04:27:55  start marker inserted
+04:27:55  probe of the lag started (one row per 1 s in migration.marker of the source)
+04:27:56  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 4052992 B
+04:28:08  consumer SNAPSHOT, snapshot rows 8617, lag 0 ms, slot reserved, held back 4235040 B
+04:28:19  consumer SNAPSHOT, snapshot rows 48398, lag 0 ms, slot reserved, held back 4461808 B
+04:28:31  consumer SNAPSHOT, snapshot rows 130522, lag 0 ms, slot reserved, held back 4652488 B
+04:28:42  consumer SNAPSHOT, snapshot rows 140675, lag 0 ms, slot reserved, held back 4875464 B
+04:28:54  consumer SNAPSHOT, snapshot rows 151672, lag 0 ms, slot reserved, held back 5140440 B
+04:29:05  consumer SNAPSHOT, snapshot rows 162038, lag 0 ms, slot reserved, held back 5371576 B
+04:29:16  consumer SNAPSHOT, snapshot rows 211823, lag 0 ms, slot reserved, held back 5586608 B
+04:29:28  consumer SNAPSHOT, snapshot rows 212917, lag 0 ms, slot reserved, held back 203792 B
+04:29:39  consumer STREAM, snapshot rows 212917, lag 0 ms, slot reserved, held back 196016 B
+04:29:51  consumer STREAM, snapshot rows 212917, lag 0 ms, slot reserved, held back 433784 B
+04:29:51  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 129 s)
+04:29:51  note k4_fk_verletzungen_mitte (0)
+04:29:51  K4 in the middle of the stream: 0 foreign key violations on the target (0 s)
+04:29:51  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+04:31:56  probe of the lag stopped
+04:31:56  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+04:31:56  event schreibstopp (i3a: writes refused until the router points to the target)
+04:31:58  end marker inserted 2 s after the freeze
+04:32:00  event lag_null (i3a: the consumer has applied the end marker, 4 s after the freeze)
+04:32:00  copying the values of the sequences
+04:32:00  counting the rows on both sides
+04:32:01  counting took 1 s
+04:32:01  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51568,message_label=16529,message_recipient=127935
+04:32:01  snapshot 0000000B-00000BE1-1 of the target exported
+04:32:01  event umschalten_start (router to the target)
+04:32:04  router now: target
+04:32:04  event umschalten_ende (answers carry X-Database: target)
+04:32:04  downtime of the writes: 8 s (from the write freeze to the router switch)
+04:32:05  arrivals of the probe: 261 rows in verzoegerung.csv
+04:32:05  note uebersprungen_vor_start (0)
+04:32:05  note k4_fk_verletzungen_ende (0)
+04:32:05  foreign key violations on the target at the end: 0
+04:32:05  waiting for the end of the load before the checks
+04:32:06  load after the migration: 120 s
+04:34:06  event lauf_ende (i3a)
+04:34:07  consistency check 30d1a5ae-fa15-4bc4-be88-456b5201a477 in snapshot 0000000B-00000BE1-1
+04:35:14  note konsistenz_ergebnis (ok)
+04:35:14  note konsistenz_s (67)
+04:35:14  consistency check: ok (67 s)
+04:35:14  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+04:35:16  the consumer stopped
+04:35:25  topic __debezium-heartbeat.i3-20261126042635 deleted
+04:35:25  topic i3-20261126042635.migration.marker deleted
+04:35:25  topic i3-20261126042635.notifications deleted
+04:35:26  topic i3-20261126042635.public.app_user deleted
+04:35:26  topic i3-20261126042635.public.attachment deleted
+04:35:27  topic i3-20261126042635.public.folder deleted
+04:35:27  topic i3-20261126042635.public.label deleted
+04:35:27  topic i3-20261126042635.public.mailbox deleted
+04:35:27  topic i3-20261126042635.public.message deleted
+04:35:28  topic i3-20261126042635.public.message_label deleted
+04:35:28  topic i3-20261126042635.public.message_recipient deleted
+04:35:28  topic i3-20261126042635.transaction deleted
+04:35:29  Kafka Connect stopped
+04:35:29  slots left on the source: 0
+04:35:29  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1894,"found":1894,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+04:35:30  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T042226Z-i3a-6d9b796c-24a9-4c6e-9162-49fe8fc7f562
+{"errorsByCode":{"503":36},"failed":36,"reads":{"failed":0,"latencyMs":{"max":22.1,"p50":3.6,"p95":5.8,"p99":7.5},"requests":8705},"requests":11595,"requestsByDatabase":{"quelle":9151,"ziel":2444},"writes":{"failed":36,"latencyMs":{"max":21.3,"p50":8.0,"p95":12.3,"p99":13.8},"requests":2890}}
+i3a,1,1,20261126T042226Z-i3a-6d9b796c-24a9-4c6e-9162-49fe8fc7f562,0,2f5a7fc,1473484479,122690871296,18.6,18.6,128.7,125,4.2,8.6,8.6,8.1,1,7.6,11595,8705,2890,0,36,0,1.246,100,36,0,0,0,0,3.4,5.1,6.8,7.7,9.8,11.9,3.6,8.8,10.1,3.3,4.9,6.6,7.6,10,11.2,3.5,8.8,10.2,3.2,5,6.7,7.6,9.9,12.8,3.5,8.7,10.3,3.6,8.5,10.2,12.9,13.8,13.8,3.7,9.1,13.8,5,6.5,7.8,10.7,13.4,15.8,5.3,12.3,13.7,20,20,20,15.82,20,1,1,0.989,1,1894,1894,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,0,0,241,1.01,93682,1106,911,0.7,,12442688,12441872,451,1.01,0.01,0,,,0,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+04:35:30  === round 1 of 5: i3b ===
+04:35:30  baseline: router to the source, writes on, databases reset
+04:35:32  router now: source
+04:35:32  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+04:35:33  seeding 1gb (run a45d8efa-bef7-401e-9555-edb4a8f1ede9)
+04:36:04  seeded: 1.47 GB
+04:36:07  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+04:36:07  load run aae8d224-3c38-45fc-af17-65256f1d6ca4
+04:38:10  event lauf_start (i3b)
+04:38:15  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.47 GB
+04:38:15  load before the migration: 120 s
+04:40:16  checking the preconditions
+04:40:26  schema version 1 on both sides, target empty, run 20261126044016
+04:40:26  marker table and publication i3_20261126044016 on the source
+04:40:26  schema migration on the target
+04:41:10  Kafka Connect is up
+04:41:26  the consumer runs (run i3b-20261126044016, topics i3-20261126044016.*)
+04:41:26  event anfangskopie_start (i3b: source connector created, snapshot)
+04:41:32  source connector i3-source-20261126044016 runs
+04:41:32  waiting for the snapshot (the source keeps taking writes)
+04:41:43  start marker inserted
+04:41:43  probe of the lag started (one row per 1 s in migration.marker of the source)
+04:41:43  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 220736 B
+04:41:55  consumer SNAPSHOT, snapshot rows 17850, lag 0 ms, slot reserved, held back 5210480 B
+04:42:06  consumer SNAPSHOT, snapshot rows 54459, lag 0 ms, slot reserved, held back 5429880 B
+04:42:18  consumer SNAPSHOT, snapshot rows 201963, lag 0 ms, slot reserved, held back 5586616 B
+04:42:29  consumer SNAPSHOT, snapshot rows 209360, lag 0 ms, slot reserved, held back 226152 B
+04:42:40  consumer SNAPSHOT, snapshot rows 210206, lag 0 ms, slot reserved, held back 444112 B
+04:42:52  consumer SNAPSHOT, snapshot rows 211443, lag 0 ms, slot reserved, held back 93760 B
+04:43:03  consumer SNAPSHOT, snapshot rows 212257, lag 0 ms, slot reserved, held back 265456 B
+04:43:15  consumer STREAM, snapshot rows 212958, lag 89455 ms, slot reserved, held back 446720 B
+04:43:26  consumer STREAM, snapshot rows 212958, lag 0 ms, slot reserved, held back 142824 B
+04:43:37  consumer STREAM, snapshot rows 212958, lag 0 ms, slot reserved, held back 341944 B
+04:43:38  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 131 s)
+04:43:38  note k4_fk_verletzungen_mitte (0)
+04:43:38  K4 in the middle of the stream: 0 foreign key violations on the target (0 s)
+04:43:38  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+04:45:41  preparing the flip: the sequences of the target 1000000 ahead of the source, triggers for the rows of the application
+04:45:42  triggers on the tables of the target: 8
+04:45:43  the consumer applies late transactions of the source as TARGET_LEADS
+04:45:47  note lag_beim_umschalten_ms (0)
+04:45:47  probe of the lag stopped
+04:45:47  event umschalten_start (router to the target, the source is written until it is frozen)
+04:45:50  router now: target
+04:45:50  event umschalten_ende (answers carry X-Database: target)
+04:45:50  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+04:45:50  event schreibstopp (i3b: the source refuses writes, 3 s after the flip)
+04:45:53  end marker inserted 3 s after the freeze
+04:45:55  event lag_null (i3b: the consumer has applied the end marker, 5 s after the freeze of the source)
+04:45:55  the target has led for 8 s
+04:45:55  snapshot 0000002F-000014A4-1 of the target exported, the session stays open until the checks are done
+04:45:56  event trigger_entfernt (i3b: snapshot exported, triggers dropped in 1 attempt(s) and 164 ms in the database, 1 s after the end marker)
+04:45:56  note trigger_entfernt_s (1)
+04:45:56  note trigger_drop_ms (164)
+04:45:56  note trigger_drop_versuche (1)
+04:45:56  arrivals of the probe: 270 rows in verzoegerung.csv
+04:45:56  note uebersprungen_vor_start (0)
+04:45:57  note k4_fk_verletzungen_ende (0)
+04:45:57  foreign key violations on the target at the end: 0
+04:45:57  note konflikte_uebersprungen (0)
+04:45:57  note konflikte_verletzt (0)
+04:45:57  note target_writes_zeilen (124)
+04:45:57  note zaehler_abweichungen_quelle (0)
+04:45:57  note zaehler_abweichungen_ziel (0)
+04:45:58  note zeilen_quelle (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51609,message_label=16529,message_recipient=128022)
+04:45:58  note zeilen_ziel (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51632,message_label=16529,message_recipient=128074)
+04:45:58  counters off: source 0, target 0 mailboxes; the target has rows that the source does not have (written there after the flip)
+04:45:58  waiting for the end of the load before the checks
+04:45:58  load after the migration: 120 s
+04:47:59  event lauf_ende (i3b)
+04:48:06  consistency check c83b3af2-ddd9-42e6-a714-eabd21df3350 in snapshot 0000002F-000014A4-1
+04:49:13  note konsistenz_ergebnis (ok)
+04:49:13  note konsistenz_s (67)
+04:49:13  consistency check: ok (67 s)
+04:49:13  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+04:49:15  the consumer stopped
+04:49:23  topic __debezium-heartbeat.i3-20261126044016 deleted
+04:49:24  topic i3-20261126044016.migration.marker deleted
+04:49:24  topic i3-20261126044016.notifications deleted
+04:49:24  topic i3-20261126044016.public.app_user deleted
+04:49:25  topic i3-20261126044016.public.attachment deleted
+04:49:25  topic i3-20261126044016.public.folder deleted
+04:49:25  topic i3-20261126044016.public.label deleted
+04:49:26  topic i3-20261126044016.public.mailbox deleted
+04:49:26  topic i3-20261126044016.public.message deleted
+04:49:26  topic i3-20261126044016.public.message_label deleted
+04:49:26  topic i3-20261126044016.public.message_recipient deleted
+04:49:26  topic i3-20261126044016.transaction deleted
+04:49:27  Kafka Connect stopped
+04:49:28  slots left on the source: 0
+04:49:28  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1951,"found":1951,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+04:49:29  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T043607Z-i3b-aae8d224-3c38-45fc-af17-65256f1d6ca4
+{"errorsByCode":{},"failed":0,"reads":{"failed":0,"latencyMs":{"max":19.2,"p50":3.8,"p95":5.6,"p99":7.1},"requests":8886},"requests":11837,"requestsByDatabase":{"quelle":9257,"ziel":2580},"writes":{"failed":0,"latencyMs":{"max":25.6,"p50":8.2,"p95":11.4,"p99":12.9},"requests":2951}}
+i3b,1,1,20261126T043607Z-i3b-aae8d224-3c38-45fc-af17-65256f1d6ca4,0,2f5a7fc,1473550015,122118492160,18.6,18.6,131.4,129.6,4.2,,8.7,0,0,0,11837,8886,2951,0,0,0,0,100,0,0,0,0,0,3.5,5.3,7,7.8,10.2,12.2,3.8,9.1,10.4,3.5,5.1,7,7.9,10.3,12.2,3.8,9.2,10.5,3.5,5.3,6.8,7.8,10.3,11.7,3.8,9.1,10.5,4.4,6.5,9.3,10.5,14.3,17.3,4.9,12.4,17.3,4.6,5.9,7.4,9.9,12.2,13.7,4.9,11.1,12.4,20,20,20.01,20,20,1.011,1,1,1.001,1951,1951,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,124,0,0,244,1.01,89266,1024,902,0.6,0,11012416,11011264,462,1.01,0.009,0,,,0,0,0,124,0,0,1,164,1,1.1,,1,1,1,1,1,1,1,1,1,1,,1,1,1
+04:49:29  === round 2 of 5: i3b ===
+04:49:29  baseline: router to the source, writes on, databases reset
+04:49:30  router now: source
+04:49:30  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+04:49:31  seeding 1gb (run d5ace37f-f6e6-4a87-9a95-b68411ff1126)
+04:50:02  seeded: 1.47 GB
+04:50:05  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+04:50:05  load run de897b71-7181-42c9-bbb6-bd9e1cf5bb91
+04:52:08  event lauf_start (i3b)
+04:52:14  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.47 GB
+04:52:14  load before the migration: 120 s
+04:54:14  checking the preconditions
+04:54:23  schema version 1 on both sides, target empty, run 20261126045414
+04:54:24  marker table and publication i3_20261126045414 on the source
+04:54:24  schema migration on the target
+04:55:08  Kafka Connect is up
+04:55:24  the consumer runs (run i3b-20261126045414, topics i3-20261126045414.*)
+04:55:24  event anfangskopie_start (i3b: source connector created, snapshot)
+04:55:26  source connector i3-source-20261126045414 runs
+04:55:26  waiting for the snapshot (the source keeps taking writes)
+04:55:38  start marker inserted
+04:55:38  probe of the lag started (one row per 1 s in migration.marker of the source)
+04:55:38  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 277904 B
+04:55:50  consumer SNAPSHOT, snapshot rows 13360, lag 0 ms, slot reserved, held back 4195720 B
+04:56:01  consumer SNAPSHOT, snapshot rows 43425, lag 0 ms, slot reserved, held back 4562840 B
+04:56:13  consumer SNAPSHOT, snapshot rows 174517, lag 0 ms, slot reserved, held back 681456 B
+04:56:24  consumer SNAPSHOT, snapshot rows 209165, lag 0 ms, slot reserved, held back 919360 B
+04:56:35  consumer SNAPSHOT, snapshot rows 210029, lag 0 ms, slot reserved, held back 330424 B
+04:56:47  consumer SNAPSHOT, snapshot rows 211033, lag 0 ms, slot reserved, held back 249072 B
+04:56:58  consumer SNAPSHOT, snapshot rows 211979, lag 0 ms, slot reserved, held back 160504 B
+04:57:10  consumer STREAM, snapshot rows 212976, lag 0 ms, slot reserved, held back 77552 B
+04:57:21  consumer STREAM, snapshot rows 212976, lag 0 ms, slot reserved, held back 265320 B
+04:57:33  consumer STREAM, snapshot rows 212976, lag 0 ms, slot reserved, held back 472696 B
+04:57:33  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 129 s)
+04:57:33  note k4_fk_verletzungen_mitte (0)
+04:57:33  K4 in the middle of the stream: 0 foreign key violations on the target (0 s)
+04:57:33  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+04:59:37  preparing the flip: the sequences of the target 1000000 ahead of the source, triggers for the rows of the application
+04:59:38  triggers on the tables of the target: 8
+04:59:39  the consumer applies late transactions of the source as TARGET_LEADS
+04:59:40  note lag_beim_umschalten_ms (0)
+04:59:40  probe of the lag stopped
+04:59:40  event umschalten_start (router to the target, the source is written until it is frozen)
+04:59:44  router now: target
+04:59:44  event umschalten_ende (answers carry X-Database: target)
+04:59:44  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+04:59:44  event schreibstopp (i3b: the source refuses writes, 4 s after the flip)
+04:59:46  end marker inserted 2 s after the freeze
+04:59:48  event lag_null (i3b: the consumer has applied the end marker, 4 s after the freeze of the source)
+04:59:48  the target has led for 8 s
+04:59:48  snapshot 00000010-00000D68-1 of the target exported, the session stays open until the checks are done
+04:59:49  event trigger_entfernt (i3b: snapshot exported, triggers dropped in 1 attempt(s) and 159 ms in the database, 1 s after the end marker)
+04:59:49  note trigger_entfernt_s (1)
+04:59:49  note trigger_drop_ms (159)
+04:59:49  note trigger_drop_versuche (1)
+04:59:49  arrivals of the probe: 269 rows in verzoegerung.csv
+04:59:49  note uebersprungen_vor_start (0)
+04:59:50  note k4_fk_verletzungen_ende (0)
+04:59:50  foreign key violations on the target at the end: 0
+04:59:50  note konflikte_uebersprungen (0)
+04:59:50  note konflikte_verletzt (0)
+04:59:50  note target_writes_zeilen (91)
+04:59:51  note zaehler_abweichungen_quelle (0)
+04:59:51  note zaehler_abweichungen_ziel (0)
+04:59:51  note zeilen_quelle (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51545,message_label=16529,message_recipient=128022)
+04:59:51  note zeilen_ziel (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51559,message_label=16529,message_recipient=128056)
+04:59:51  counters off: source 0, target 0 mailboxes; the target has rows that the source does not have (written there after the flip)
+04:59:51  waiting for the end of the load before the checks
+04:59:52  load after the migration: 120 s
+05:01:52  event lauf_ende (i3b)
+05:01:53  consistency check 672a0a55-f3cb-46ec-88a4-cf431713b0e6 in snapshot 00000010-00000D68-1
+05:03:00  note konsistenz_ergebnis (ok)
+05:03:00  note konsistenz_s (67)
+05:03:00  consistency check: ok (67 s)
+05:03:01  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+05:03:02  the consumer stopped
+05:03:11  topic __debezium-heartbeat.i3-20261126045414 deleted
+05:03:11  topic i3-20261126045414.migration.marker deleted
+05:03:11  topic i3-20261126045414.notifications deleted
+05:03:12  topic i3-20261126045414.public.app_user deleted
+05:03:12  topic i3-20261126045414.public.attachment deleted
+05:03:12  topic i3-20261126045414.public.folder deleted
+05:03:12  topic i3-20261126045414.public.label deleted
+05:03:13  topic i3-20261126045414.public.mailbox deleted
+05:03:13  topic i3-20261126045414.public.message deleted
+05:03:13  topic i3-20261126045414.public.message_label deleted
+05:03:13  topic i3-20261126045414.public.message_recipient deleted
+05:03:14  topic i3-20261126045414.transaction deleted
+05:03:14  Kafka Connect stopped
+05:03:15  slots left on the source: 0
+05:03:15  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1852,"found":1852,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+05:03:16  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T045005Z-i3b-de897b71-7181-42c9-bbb6-bd9e1cf5bb91
+{"errorsByCode":{},"failed":0,"reads":{"failed":0,"latencyMs":{"max":22.0,"p50":3.5,"p95":6.1,"p99":7.7},"requests":8760},"requests":11731,"requestsByDatabase":{"quelle":9156,"ziel":2575},"writes":{"failed":0,"latencyMs":{"max":29.4,"p50":8.1,"p95":13.3,"p99":15.1},"requests":2971}}
+i3b,1,2,20261126T045005Z-i3b-de897b71-7181-42c9-bbb6-bd9e1cf5bb91,0,2f5a7fc,1473492671,122269212672,18.6,18.6,128.4,127.6,4.2,,8.8,0,0,0,11731,8760,2971,0,0,0,0,100,0,0,0,0,0,3.3,4.7,6,7.8,10.1,12.4,3.5,8.9,10.4,3.2,4.9,6.7,7.8,10.3,13,3.5,9,10.7,3.2,4.8,6.2,7.5,9.7,10.9,3.5,8.7,9.9,5,6.8,10.9,9.3,14.9,17.1,5.6,13.7,17.1,5.4,7.1,9.4,11.8,14.7,18.1,5.7,13.3,14.9,20,20,20,20.05,19.99,1.011,1,0.978,1,1852,1852,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,91,0,0,243,1.01,94734,974,703,0,0,12080656,12080200,455,1.01,0.01,0,,,0,0,0,91,0,0,1,159,1,1.1,,1,1,1,1,1,1,1,1,1,1,,1,1,1
+05:03:16  === round 2 of 5: i3a ===
+05:03:16  baseline: router to the source, writes on, databases reset
+05:03:19  router now: source
+05:03:19  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+05:03:20  seeding 1gb (run b4bf9543-0167-48d3-9e5e-a9d1fe8e8da7)
+05:03:51  seeded: 1.48 GB
+05:03:53  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+05:03:53  load run 56936dd7-81c7-4a9b-bf79-37feb4b2e708
+05:05:56  event lauf_start (i3a)
+05:06:01  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.47 GB
+05:06:01  load before the migration: 120 s
+05:08:02  checking the preconditions
+05:08:11  schema version 1 on both sides, target empty, run 20261126050802
+05:08:12  marker table and publication i3_20261126050802 on the source
+05:08:12  schema migration on the target
+05:08:55  Kafka Connect is up
+05:09:11  the consumer runs (run i3a-20261126050802, topics i3-20261126050802.*)
+05:09:11  event anfangskopie_start (i3a: source connector created, snapshot)
+05:09:13  source connector i3-source-20261126050802 runs
+05:09:13  waiting for the snapshot (the source keeps taking writes)
+05:09:25  start marker inserted
+05:09:25  probe of the lag started (one row per 1 s in migration.marker of the source)
+05:09:25  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 178648 B
+05:09:37  consumer SNAPSHOT, snapshot rows 9627, lag 0 ms, slot reserved, held back 414544 B
+05:09:48  consumer SNAPSHOT, snapshot rows 47783, lag 0 ms, slot reserved, held back 663608 B
+05:10:00  consumer SNAPSHOT, snapshot rows 190829, lag 0 ms, slot reserved, held back 898352 B
+05:10:11  consumer SNAPSHOT, snapshot rows 209292, lag 0 ms, slot reserved, held back 301800 B
+05:10:23  consumer SNAPSHOT, snapshot rows 210282, lag 0 ms, slot reserved, held back 192176 B
+05:10:34  consumer SNAPSHOT, snapshot rows 211384, lag 0 ms, slot reserved, held back 392256 B
+05:10:45  consumer SNAPSHOT, snapshot rows 212131, lag 0 ms, slot reserved, held back 104416 B
+05:10:56  consumer STREAM, snapshot rows 212973, lag 90771 ms, slot reserved, held back 310736 B
+05:11:08  consumer STREAM, snapshot rows 212973, lag 0 ms, slot reserved, held back 161376 B
+05:11:19  consumer STREAM, snapshot rows 212973, lag 0 ms, slot reserved, held back 113256 B
+05:11:19  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 128 s)
+05:11:20  note k4_fk_verletzungen_mitte (0)
+05:11:20  K4 in the middle of the stream: 0 foreign key violations on the target (1 s)
+05:11:20  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+05:13:24  the token from az is valid for 1573 s
+05:13:24  probe of the lag stopped
+05:13:24  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+05:13:24  event schreibstopp (i3a: writes refused until the router points to the target)
+05:13:27  end marker inserted 3 s after the freeze
+05:13:28  event lag_null (i3a: the consumer has applied the end marker, 4 s after the freeze)
+05:13:28  copying the values of the sequences
+05:13:28  counting the rows on both sides
+05:13:29  counting took 1 s
+05:13:29  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51521,message_label=16529,message_recipient=127972
+05:13:29  snapshot 00000004-00002A7F-1 of the target exported
+05:13:29  event umschalten_start (router to the target)
+05:13:32  router now: target
+05:13:32  event umschalten_ende (answers carry X-Database: target)
+05:13:32  downtime of the writes: 8 s (from the write freeze to the router switch)
+05:13:32  arrivals of the probe: 265 rows in verzoegerung.csv
+05:13:32  note uebersprungen_vor_start (0)
+05:13:33  note k4_fk_verletzungen_ende (0)
+05:13:33  foreign key violations on the target at the end: 0
+05:13:33  waiting for the end of the load before the checks
+05:13:33  load after the migration: 120 s
+05:15:33  event lauf_ende (i3a)
+05:15:39  consistency check 319b83af-4d79-4447-872a-aee631143db6 in snapshot 00000004-00002A7F-1
+05:16:46  note konsistenz_ergebnis (ok)
+05:16:46  note konsistenz_s (67)
+05:16:46  consistency check: ok (67 s)
+05:16:46  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+05:16:48  the consumer stopped
+05:16:56  topic __debezium-heartbeat.i3-20261126050802 deleted
+05:16:57  topic i3-20261126050802.migration.marker deleted
+05:16:57  topic i3-20261126050802.notifications deleted
+05:16:57  topic i3-20261126050802.public.app_user deleted
+05:16:58  topic i3-20261126050802.public.attachment deleted
+05:16:58  topic i3-20261126050802.public.folder deleted
+05:16:58  topic i3-20261126050802.public.label deleted
+05:16:58  topic i3-20261126050802.public.mailbox deleted
+05:16:59  topic i3-20261126050802.public.message deleted
+05:16:59  topic i3-20261126050802.public.message_label deleted
+05:16:59  topic i3-20261126050802.public.message_recipient deleted
+05:16:59  topic i3-20261126050802.transaction deleted
+05:17:00  Kafka Connect stopped
+05:17:01  slots left on the source: 0
+05:17:01  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1818,"found":1818,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+05:17:01  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T050353Z-i3a-56936dd7-81c7-4a9b-bf79-37feb4b2e708
+{"errorsByCode":{"503":39},"failed":39,"reads":{"failed":0,"latencyMs":{"max":16.0,"p50":3.6,"p95":6.2,"p99":7.3},"requests":8669},"requests":11610,"requestsByDatabase":{"quelle":9177,"ziel":2433},"writes":{"failed":39,"latencyMs":{"max":34.8,"p50":8.1,"p95":13.3,"p99":14.9},"requests":2941}}
+i3a,1,2,20261126T050353Z-i3a-56936dd7-81c7-4a9b-bf79-37feb4b2e708,0,2f5a7fc,1473353407,122251894784,18.6,18.6,127.9,124.5,4.2,8.3,8.3,7.8,1,7.7,11610,8669,2941,0,39,0,1.326,100,39,0,0,0,0,3.4,4.8,6.1,7.9,10.2,12.1,3.6,9.1,10.4,3.3,4.8,6.1,7.8,10,11.2,3.6,8.8,10.2,3.3,4.8,6.4,7.7,9.6,12.1,3.5,8.8,10,3.7,6.5,11.6,14,34.8,34.8,3.7,10,16.1,5.5,6.9,8.1,11.8,14.6,16.5,5.8,13.4,14.7,20,20,19.99,15.43,20,0.967,1,0.967,0.999,1818,1818,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,0,0,239,1.02,90597,1039,868,0.5,,12194536,12189064,453,1.01,0.01,0,,,0,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+05:17:02  === round 2 of 5: i2 ===
+05:17:02  baseline: router to the source, writes on, databases reset
+05:17:05  router now: source
+05:17:05  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+05:17:06  seeding 1gb (run d4f0984d-ad1b-49f8-b6e9-734066d59d5a)
+05:17:37  seeded: 1.48 GB
+05:17:37  the token from az is valid for 1320 s
+05:17:38  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+05:17:38  load run ae0224e2-7491-4f4d-bb18-0f6a43317664
+05:19:41  event lauf_start (i2)
+05:19:47  setup recorded: PostgreSQL 18.6, free storage of the source 114 GiB, data 1.48 GB
+05:19:47  load before the migration: 120 s
+05:21:48  the token from az is valid for 1069 s
+05:21:48  checking the preconditions
+05:21:57  schema version 1 on both sides, target empty, run 20261126052148
+05:21:57  publication i2_20261126052148 on the source (with migration.marker for the probe)
+05:21:58  foreign keys of the target dropped for the copy: 11
+05:22:42  Kafka Connect is up
+05:22:43  event anfangskopie_start (i2: source connector and JDBC sink created, snapshot)
+05:22:44  source connector i2-source-20261126052148 runs
+05:22:54  sink connector i2-sink-20261126052148 runs
+05:22:54  probe of the lag started (one row per 1 s in migration.marker of the source)
+05:22:54  waiting for the snapshot (the source keeps taking writes)
+05:23:06  snapshot running, sink lag 3896 records, slot reserved, held back 5916392 B
+05:23:22  snapshot running, sink lag 26880 records, slot reserved, held back 6180984 B
+05:23:36  snapshot running, sink lag 34876 records, slot reserved, held back 6465832 B
+05:23:52  snapshot running, sink lag 60674 records, slot reserved, held back 6746672 B
+05:24:04  Debezium has read the snapshot
+05:24:07  snapshot 1, sink lag 85935 records, slot reserved, held back 7019264 B
+05:24:23  snapshot 1, sink lag 3538 records, slot reserved, held back 1455720 B
+05:24:38  snapshot 1, sink lag 1220 records, slot reserved, held back 550232 B
+05:24:53  snapshot 1, sink lag 97 records, slot reserved, held back 1152088 B
+05:25:07  snapshot 1, sink lag 172 records, slot reserved, held back 601816 B
+05:25:09  event anfangskopie_ende (snapshot and sink: 145 s)
+05:25:09  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+05:27:22  the token from az is valid for 735 s
+05:27:22  probe of the lag stopped
+05:27:22  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+05:27:22  event schreibstopp (i2: writes refused until the router points to the target)
+05:27:25  final position of the source: BC/6466EB70 (inside one update that changes nothing)
+05:27:36  Debezium has confirmed BC/6466EB70 after 14 s
+05:27:44  event lag_null (i2: Debezium and the sink have everything up to BC/6466EB70, 22 s after the freeze)
+05:27:44  copying the values of the sequences
+05:27:44  foreign keys added back (NOT VALID) in 0 s
+05:27:44  counting the rows on both sides
+05:27:45  counting took 1 s
+05:27:45  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51563,message_label=16529,message_recipient=128069
+05:27:45  snapshot 0000001B-000074E8-1 of the target exported
+05:27:45  event umschalten_start (router to the target)
+05:27:48  router now: target
+05:27:48  event umschalten_ende (answers carry X-Database: target)
+05:27:48  arrivals of the probe: 269 rows in verzoegerung.csv
+05:27:48  downtime of the writes: 26 s (from the write freeze to the router switch)
+05:27:48  note fk_validierung_s (0)
+05:27:48  removing the connectors, the slot, the publication, the schemas migration and the topics of the run
+05:27:56  topic __debezium-heartbeat.i2-20261126052148 deleted
+05:27:56  topic i2-20261126052148.migration.marker deleted
+05:27:57  topic i2-20261126052148.public.app_user deleted
+05:27:57  topic i2-20261126052148.public.attachment deleted
+05:27:57  topic i2-20261126052148.public.folder deleted
+05:27:57  topic i2-20261126052148.public.label deleted
+05:27:57  topic i2-20261126052148.public.mailbox deleted
+05:27:57  topic i2-20261126052148.public.message deleted
+05:27:58  topic i2-20261126052148.public.message_label deleted
+05:27:58  topic i2-20261126052148.public.message_recipient deleted
+05:27:59  Kafka Connect stopped
+05:27:59  slots left on the source: 0
+05:27:59  waiting for the end of the load before the checks
+05:28:00  load after the migration: 120 s
+05:30:00  event lauf_ende (i2)
+05:30:01  consistency check 9b7eb63b-3bd3-43d0-aca6-004a9a89271e in snapshot 0000001B-000074E8-1
+05:31:08  note konsistenz_ergebnis (ok)
+05:31:08  note konsistenz_s (67)
+05:31:08  consistency check: ok (67 s)
+05:31:09  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1905,"found":1905,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+05:31:09  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T051738Z-i2-ae0224e2-7491-4f4d-bb18-0f6a43317664
+{"errorsByCode":{"503":114},"failed":114,"reads":{"failed":0,"latencyMs":{"max":23.3,"p50":3.6,"p95":5.7,"p99":7.6},"requests":9305},"requests":12448,"requestsByDatabase":{"quelle":9792,"ziel":2656},"writes":{"failed":114,"latencyMs":{"max":20.4,"p50":8.0,"p95":11.4,"p99":14.0},"requests":3143}}
+i2,1,2,20261126T051738Z-i2-ae0224e2-7491-4f4d-bb18-0f6a43317664,0,2f5a7fc,1479612095,123170545664,18.6,18.6,145.8,133.9,21.4,25.6,25.6,25,1,24.8,12448,9305,3143,0,114,0,3.627,100,114,0,0,0,0,3.4,5,6.4,7.8,10.5,13.5,3.7,9.1,10.8,3.4,5,6.7,7.8,10.2,12.3,3.6,9.1,10.5,3.4,5.1,6.7,7.7,10.2,12.1,3.6,9,10.8,3.7,7,10.8,9.5,15.9,15.9,3.7,7.3,10.9,4.7,6.6,8.4,9.9,12.6,15.5,5,11.2,13.2,20,20,20,15.53,20,1,1,0.989,1,1905,1905,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,,,269,1.45,80615,955,798,0.3,,10060944,10032080,295,1.37,0.008,0,0,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+05:31:09  === round 2 of 5: i1 ===
+05:31:09  baseline: router to the source, writes on, databases reset
+05:31:12  router now: source
+05:31:12  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+05:31:13  seeding 1gb (run 82917821-ab5e-4d66-82f9-aaa24c91206a)
+05:31:39  seeded: 1.47 GB
+05:31:39  the token from az is valid for 478 s
+05:31:40  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+05:31:40  load run 7c15d736-b79b-4b05-9001-5948cbef4a05
+05:33:43  event lauf_start (i1)
+05:33:48  setup recorded: PostgreSQL 18.6, free storage of the source 115 GiB, data 1.47 GB
+05:33:48  load before the migration: 120 s
+05:35:49  checking the preconditions
+05:35:55  schema version 1 on both sides, target empty, no replication objects, owner of the tables "id-mailbox-proto-source-gerwestce-001"
+05:35:55  publication i1_pub on the source (with migration.marker for the probe)
+05:35:55  event anfangskopie_start (create subscription, copy_data)
+psql:<stdin>:1: NOTICE:  created replication slot "i1_sub" on publisher
+05:35:56  subscription i1_sub on the target
+05:35:56  probe of the lag started (one row per 1 s in migration.marker of the source)
+05:35:56  waiting for the copy of the tables (the source keeps taking writes)
+05:36:06  tables ready 8/9, slot reserved, lag 192 B, held back 69272 B
+05:36:17  tables ready 8/9, slot reserved, lag 17720 B, held back 347024 B
+05:36:28  tables ready 8/9, slot reserved, lag 8104 B, held back 177920 B
+05:36:38  tables ready 9/9, slot reserved, lag 0 B, held back 365936 B
+05:36:39  event anfangskopie_ende (copy took 43 s)
+05:36:39  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+05:38:43  waiting for a lag below 262144 B
+05:38:44  lag 6408 B
+05:38:44  probe of the lag stopped
+05:38:44  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+05:38:44  event schreibstopp (i1: writes refused until the router points to the target)
+05:38:46  final position of the source: BC/C320E9E8
+05:38:46  event lag_null (i1: the target has everything up to BC/C320E9E8, 2 s after the freeze)
+05:38:47  copying the values of the sequences
+05:38:47  counting the rows on both sides
+05:38:47  counting took 0 s
+05:38:47  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51147,message_label=16529,message_recipient=127217
+05:38:47  snapshot 00000029-00003DE2-1 of the target exported
+05:38:47  event umschalten_start (router to the target)
+05:38:49  router now: target
+05:38:49  event umschalten_ende (answers carry X-Database: target)
+05:38:49  downtime of the writes: 5 s (from the write freeze to the router switch)
+05:38:49  arrivals of the probe: 168 rows in verzoegerung.csv
+05:38:49  removing the subscription, the slot, the publication and the schemas migration
+05:38:51  slots left on the source: 0
+05:38:51  waiting for the end of the load before the checks
+05:38:51  load after the migration: 120 s
+05:40:52  event lauf_ende (i1)
+05:40:53  consistency check c23f5a47-a81b-457a-8ee4-3914004e5c0a in snapshot 00000029-00003DE2-1
+05:42:05  note konsistenz_ergebnis (ok)
+05:42:05  note konsistenz_s (72)
+05:42:05  consistency check: ok (72 s)
+05:42:05  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1476,"found":1476,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+05:42:06  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T053140Z-i1-7c15d736-b79b-4b05-9001-5948cbef4a05
+{"errorsByCode":{"503":21},"failed":21,"reads":{"failed":0,"latencyMs":{"max":16.7,"p50":3.7,"p95":6.5,"p99":8.0},"requests":6464},"requests":8637,"requestsByDatabase":{"quelle":6176,"ziel":2461},"writes":{"failed":21,"latencyMs":{"max":38.4,"p50":8.2,"p95":13.8,"p99":16.4},"requests":2173}}
+i1,1,2,20261126T053140Z-i1-7c15d736-b79b-4b05-9001-5948cbef4a05,0,2f5a7fc,1473312447,123829239808,18.6,18.6,43.3,125.4,2.5,5.4,5.4,4.9,1,4.7,8637,6464,2173,0,21,0,0.966,100,21,0,0,0,0,3.3,5,6.7,7.7,10.1,12.1,3.5,8.9,10.4,3.4,5.4,8.2,7.7,10.2,11.7,3.6,8.9,10.5,3.3,5,6.5,7.6,10,11.3,3.5,8.7,10.3,3.6,7.4,16.7,8.8,14.9,14.9,3.7,9.6,16.7,5.5,7.1,8.6,12.2,15.2,18.3,5.8,13.6,15.8,20,19.99,19.99,16.42,19.99,1,0.999,0.978,0.999,1476,1476,0,0,0,0,ok,72,8,0,0,0,0,0,0,0,0,,,168,1.01,660,213,3,0.7,,4525752,32368,174,1.01,0.004,0,,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+05:42:06  === round 3 of 5: i1 ===
+05:42:06  baseline: router to the source, writes on, databases reset
+05:42:09  router now: source
+05:42:09  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+05:42:10  seeding 1gb (run b646afdf-5e67-42c7-a5dc-d68ecd83e127)
+05:42:36  seeded: 1.48 GB
+05:42:38  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+05:42:38  load run 0d0ec3e8-4d10-4db5-8006-480f9eb9932a
+05:44:41  event lauf_start (i1)
+05:44:47  setup recorded: PostgreSQL 18.6, free storage of the source 115 GiB, data 1.48 GB
+05:44:47  load before the migration: 120 s
+05:46:47  checking the preconditions
+05:46:52  schema version 1 on both sides, target empty, no replication objects, owner of the tables "id-mailbox-proto-source-gerwestce-001"
+05:46:52  publication i1_pub on the source (with migration.marker for the probe)
+05:46:53  event anfangskopie_start (create subscription, copy_data)
+psql:<stdin>:1: NOTICE:  created replication slot "i1_sub" on publisher
+05:46:54  subscription i1_sub on the target
+05:46:54  probe of the lag started (one row per 1 s in migration.marker of the source)
+05:46:54  waiting for the copy of the tables (the source keeps taking writes)
+05:47:05  tables ready 8/9, slot reserved, lag 8016 B, held back 158600 B
+05:47:15  tables ready 8/9, slot reserved, lag 11464 B, held back 337000 B
+05:47:26  tables ready 8/9, slot reserved, lag 4112 B, held back 125776 B
+05:47:36  tables ready 8/9, slot reserved, lag 4280 B, held back 29312 B
+05:47:47  tables ready 9/9, slot reserved, lag 5664 B, held back 276272 B
+05:47:47  event anfangskopie_ende (copy took 54 s)
+05:47:47  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+05:49:52  waiting for a lag below 262144 B
+05:49:52  lag 4192 B
+05:49:52  probe of the lag stopped
+05:49:53  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+05:49:53  event schreibstopp (i1: writes refused until the router points to the target)
+05:49:55  final position of the source: BD/2222A050
+05:49:55  event lag_null (i1: the target has everything up to BD/2222A050, 3 s after the freeze)
+05:49:55  copying the values of the sequences
+05:49:56  counting the rows on both sides
+05:49:56  counting took 0 s
+05:49:56  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51159,message_label=16529,message_recipient=127157
+05:49:56  snapshot 00000016-000034AE-1 of the target exported
+05:49:56  event umschalten_start (router to the target)
+05:49:58  router now: target
+05:49:58  event umschalten_ende (answers carry X-Database: target)
+05:49:58  downtime of the writes: 6 s (from the write freeze to the router switch)
+05:49:58  arrivals of the probe: 179 rows in verzoegerung.csv
+05:49:58  removing the subscription, the slot, the publication and the schemas migration
+05:50:00  slots left on the source: 0
+05:50:00  waiting for the end of the load before the checks
+05:50:00  load after the migration: 120 s
+05:52:00  event lauf_ende (i1)
+05:52:02  consistency check 57ede4d3-ac5b-4444-9e7b-5d1fe55199c3 in snapshot 00000016-000034AE-1
+05:53:09  note konsistenz_ergebnis (ok)
+05:53:09  note konsistenz_s (67)
+05:53:09  consistency check: ok (67 s)
+05:53:09  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1458,"found":1458,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+05:53:10  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T054238Z-i1-0d0ec3e8-4d10-4db5-8006-480f9eb9932a
+{"errorsByCode":{"503":23},"failed":23,"reads":{"failed":0,"latencyMs":{"max":20.0,"p50":3.6,"p95":6.0,"p99":7.5},"requests":6633},"requests":8853,"requestsByDatabase":{"quelle":6397,"ziel":2456},"writes":{"failed":23,"latencyMs":{"max":38.8,"p50":8.0,"p95":12.7,"p99":14.7},"requests":2220}}
+i1,1,3,20261126T054238Z-i1-0d0ec3e8-4d10-4db5-8006-480f9eb9932a,0,2f5a7fc,1479694015,123530469376,18.6,18.6,54.7,125.4,2.5,5.4,5.4,5.4,1,4.2,8853,6633,2220,0,23,0,1.036,100,23,0,0,0,0,3.2,5.1,6.7,7.5,10.2,14,3.4,8.5,10.4,3.4,5.5,9.3,7.7,12,19.1,3.6,9.3,15.5,3.2,4.9,6.6,7.6,10.1,12,3.5,8.7,10.3,3.7,8.3,17.9,9.5,9.5,9.5,3.7,8.5,17.9,5,6.5,8.4,10.7,13.6,14.8,5.4,12.3,13.8,20,20,19.99,15.96,20,1.094,1,1.024,0.999,1458,1458,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,,,179,1.04,557,9,3,0.9,,4459224,34488,185,1.02,0.004,0,,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+05:53:10  === round 3 of 5: i2 ===
+05:53:10  baseline: router to the source, writes on, databases reset
+05:53:13  router now: source
+05:53:13  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+05:53:14  seeding 1gb (run ba673b9b-3db2-4c60-9af9-ae527af49d27)
+05:53:40  seeded: 1.48 GB
+05:53:41  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+05:53:41  load run c133a695-caab-44d9-b6cc-4be1702ca1f0
+05:55:44  event lauf_start (i2)
+05:55:50  setup recorded: PostgreSQL 18.6, free storage of the source 115 GiB, data 1.47 GB
+05:55:50  load before the migration: 120 s
+05:57:51  checking the preconditions
+05:58:00  schema version 1 on both sides, target empty, run 20261126055751
+05:58:00  publication i2_20261126055751 on the source (with migration.marker for the probe)
+05:58:01  foreign keys of the target dropped for the copy: 11
+05:58:40  Kafka Connect is up
+05:58:41  event anfangskopie_start (i2: source connector and JDBC sink created, snapshot)
+05:58:43  source connector i2-source-20261126055751 runs
+05:58:52  sink connector i2-sink-20261126055751 runs
+05:58:52  probe of the lag started (one row per 1 s in migration.marker of the source)
+05:58:52  waiting for the snapshot (the source keeps taking writes)
+05:59:05  snapshot running, sink lag 4055 records, slot reserved, held back 4826904 B
+05:59:20  snapshot running, sink lag 25527 records, slot reserved, held back 5139888 B
+05:59:35  snapshot running, sink lag 33674 records, slot reserved, held back 5395208 B
+05:59:50  snapshot running, sink lag 66656 records, slot reserved, held back 5617672 B
+06:00:03  Debezium has read the snapshot
+06:00:06  snapshot 1, sink lag 93534 records, slot reserved, held back 5921640 B
+06:00:20  snapshot 1, sink lag 15211 records, slot reserved, held back 150336 B
+06:00:35  snapshot 1, sink lag 1208 records, slot reserved, held back 424040 B
+06:00:50  snapshot 1, sink lag 66 records, slot reserved, held back 136720 B
+06:01:05  snapshot 1, sink lag 135 records, slot reserved, held back 372136 B
+06:01:06  event anfangskopie_ende (snapshot and sink: 145 s)
+06:01:06  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+06:03:20  probe of the lag stopped
+06:03:20  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+06:03:20  event schreibstopp (i2: writes refused until the router points to the target)
+06:03:22  final position of the source: BD/81480D00 (inside one update that changes nothing)
+06:03:33  Debezium has confirmed BD/81480D00 after 13 s
+06:03:42  event lag_null (i2: Debezium and the sink have everything up to BD/81480D00, 21 s after the freeze)
+06:03:42  copying the values of the sequences
+06:03:42  foreign keys added back (NOT VALID) in 0 s
+06:03:42  counting the rows on both sides
+06:03:42  counting took 0 s
+06:03:42  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51517,message_label=16529,message_recipient=127865
+06:03:42  snapshot 0000002E-000014BA-1 of the target exported
+06:03:42  event umschalten_start (router to the target)
+06:03:45  router now: target
+06:03:45  event umschalten_ende (answers carry X-Database: target)
+06:03:45  arrivals of the probe: 268 rows in verzoegerung.csv
+06:03:45  downtime of the writes: 25 s (from the write freeze to the router switch)
+06:03:46  note fk_validierung_s (1)
+06:03:46  removing the connectors, the slot, the publication, the schemas migration and the topics of the run
+06:03:54  topic __debezium-heartbeat.i2-20261126055751 deleted
+06:03:54  topic i2-20261126055751.migration.marker deleted
+06:03:54  topic i2-20261126055751.public.app_user deleted
+06:03:54  topic i2-20261126055751.public.attachment deleted
+06:03:54  topic i2-20261126055751.public.folder deleted
+06:03:55  topic i2-20261126055751.public.label deleted
+06:03:55  topic i2-20261126055751.public.mailbox deleted
+06:03:55  topic i2-20261126055751.public.message deleted
+06:03:55  topic i2-20261126055751.public.message_label deleted
+06:03:55  topic i2-20261126055751.public.message_recipient deleted
+06:03:56  Kafka Connect stopped
+06:03:57  slots left on the source: 0
+06:03:57  waiting for the end of the load before the checks
+06:03:58  load after the migration: 120 s
+06:05:58  event lauf_ende (i2)
+06:06:05  consistency check 58d63049-15a7-4132-a1ea-dcb2bddd67d9 in snapshot 0000002E-000014BA-1
+06:07:12  note konsistenz_ergebnis (ok)
+06:07:12  note konsistenz_s (67)
+06:07:12  consistency check: ok (67 s)
+06:07:12  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1876,"found":1876,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+06:07:13  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T055341Z-i2-c133a695-caab-44d9-b6cc-4be1702ca1f0
+{"errorsByCode":{"503":123},"failed":123,"reads":{"failed":0,"latencyMs":{"max":759.5,"p50":3.6,"p95":5.8,"p99":7.6},"requests":9247},"requests":12334,"requestsByDatabase":{"quelle":9668,"ziel":2666},"writes":{"failed":123,"latencyMs":{"max":768.5,"p50":7.9,"p95":12.0,"p99":14.8},"requests":3087}}
+i2,1,3,20261126T055341Z-i2-c133a695-caab-44d9-b6cc-4be1702ca1f0,0,2f5a7fc,1473312447,123676078080,18.6,18.6,145.4,133.7,21.7,25.4,25.4,24.5,1,24.5,12334,9247,3087,0,123,0,3.984,100,123,0,0,0,0,3.2,5.1,7.2,7.4,10.2,14.9,3.4,8.7,10.8,3.4,5.2,7.2,7.6,10.1,12.4,3.6,8.7,10.2,3.3,5.1,6.5,7.5,9.6,12.2,3.6,8.5,9.9,3.7,7,9.6,13.1,27.6,27.6,3.7,7.4,11.6,4.9,6.4,7.8,10.6,13.7,15.3,5.1,11.9,14,20,20,20,15.13,20,1,1,0.977,1,1876,1876,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,,,268,1,79956,782,745,0.1,,6093216,6093160,294,1.01,0.005,0,1,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+06:07:13  === round 3 of 5: i3a ===
+06:07:13  baseline: router to the source, writes on, databases reset
+06:07:16  router now: source
+06:07:16  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+06:07:17  seeding 1gb (run fa0511c8-dced-4b9c-9a17-c283c7a4bbe4)
+06:07:43  seeded: 1.47 GB
+06:07:43  the token from az is valid for 1742 s
+06:07:44  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+06:07:44  load run d504aae7-8bf4-4cff-9798-aa245710b5ee
+06:09:47  event lauf_start (i3a)
+06:09:53  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.47 GB
+06:09:53  load before the migration: 120 s
+06:11:53  the token from az is valid for 1492 s
+06:11:53  checking the preconditions
+06:12:02  schema version 1 on both sides, target empty, run 20261126061153
+06:12:03  marker table and publication i3_20261126061153 on the source
+06:12:03  schema migration on the target
+06:12:42  Kafka Connect is up
+06:12:57  the consumer runs (run i3a-20261126061153, topics i3-20261126061153.*)
+06:12:57  event anfangskopie_start (i3a: source connector created, snapshot)
+06:12:59  source connector i3-source-20261126061153 runs
+06:12:59  waiting for the snapshot (the source keeps taking writes)
+06:13:11  start marker inserted
+06:13:11  probe of the lag started (one row per 1 s in migration.marker of the source)
+06:13:11  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 249712 B
+06:13:23  consumer SNAPSHOT, snapshot rows 5797, lag 0 ms, slot reserved, held back 458976 B
+06:13:34  consumer SNAPSHOT, snapshot rows 44401, lag 0 ms, slot reserved, held back 638120 B
+06:13:46  consumer SNAPSHOT, snapshot rows 183493, lag 0 ms, slot reserved, held back 731528 B
+06:13:57  consumer SNAPSHOT, snapshot rows 209234, lag 0 ms, slot reserved, held back 161824 B
+06:14:09  consumer SNAPSHOT, snapshot rows 210089, lag 0 ms, slot reserved, held back 380008 B
+06:14:20  consumer SNAPSHOT, snapshot rows 211360, lag 0 ms, slot reserved, held back 40176 B
+06:14:31  consumer SNAPSHOT, snapshot rows 212023, lag 0 ms, slot reserved, held back 287032 B
+06:14:43  consumer STREAM, snapshot rows 212815, lag 0 ms, slot reserved, held back 550840 B
+06:14:54  consumer STREAM, snapshot rows 212815, lag 0 ms, slot reserved, held back 955768 B
+06:15:06  consumer STREAM, snapshot rows 212815, lag 0 ms, slot reserved, held back 1381624 B
+06:15:06  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 129 s)
+06:15:06  note k4_fk_verletzungen_mitte (0)
+06:15:06  K4 in the middle of the stream: 0 foreign key violations on the target (0 s)
+06:15:06  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+06:17:10  the token from az is valid for 1175 s
+06:17:10  probe of the lag stopped
+06:17:10  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+06:17:10  event schreibstopp (i3a: writes refused until the router points to the target)
+06:17:13  end marker inserted 3 s after the freeze
+06:17:14  event lag_null (i3a: the consumer has applied the end marker, 4 s after the freeze)
+06:17:14  copying the values of the sequences
+06:17:15  counting the rows on both sides
+06:17:15  counting took 0 s
+06:17:15  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51474,message_label=16529,message_recipient=127774
+06:17:15  snapshot 0000000E-000009EF-1 of the target exported
+06:17:15  event umschalten_start (router to the target)
+06:17:18  router now: target
+06:17:18  event umschalten_ende (answers carry X-Database: target)
+06:17:18  downtime of the writes: 8 s (from the write freeze to the router switch)
+06:17:19  arrivals of the probe: 266 rows in verzoegerung.csv
+06:17:19  note uebersprungen_vor_start (0)
+06:17:19  note k4_fk_verletzungen_ende (0)
+06:17:19  foreign key violations on the target at the end: 0
+06:17:19  waiting for the end of the load before the checks
+06:17:20  load after the migration: 120 s
+06:19:20  event lauf_ende (i3a)
+06:19:21  consistency check 9a8c30ef-f822-4cd4-80cc-5a7ddcb7c972 in snapshot 0000000E-000009EF-1
+06:20:28  note konsistenz_ergebnis (ok)
+06:20:28  note konsistenz_s (67)
+06:20:28  consistency check: ok (67 s)
+06:20:28  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+06:20:30  the consumer stopped
+06:20:39  topic __debezium-heartbeat.i3-20261126061153 deleted
+06:20:39  topic i3-20261126061153.migration.marker deleted
+06:20:39  topic i3-20261126061153.notifications deleted
+06:20:40  topic i3-20261126061153.public.app_user deleted
+06:20:40  topic i3-20261126061153.public.attachment deleted
+06:20:40  topic i3-20261126061153.public.folder deleted
+06:20:41  topic i3-20261126061153.public.label deleted
+06:20:41  topic i3-20261126061153.public.mailbox deleted
+06:20:41  topic i3-20261126061153.public.message deleted
+06:20:41  topic i3-20261126061153.public.message_label deleted
+06:20:41  topic i3-20261126061153.public.message_recipient deleted
+06:20:42  topic i3-20261126061153.transaction deleted
+06:20:42  Kafka Connect stopped
+06:20:43  slots left on the source: 0
+06:20:43  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1809,"found":1809,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+06:20:44  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T060744Z-i3a-d504aae7-8bf4-4cff-9798-aa245710b5ee
+{"errorsByCode":{"503":51},"failed":51,"reads":{"failed":0,"latencyMs":{"max":26.8,"p50":3.5,"p95":5.7,"p99":7.3},"requests":8617},"requests":11523,"requestsByDatabase":{"quelle":9074,"ziel":2449},"writes":{"failed":51,"latencyMs":{"max":20.4,"p50":7.8,"p95":11.3,"p99":13.9},"requests":2906}}
+i3a,1,3,20261126T060744Z-i3a-d504aae7-8bf4-4cff-9798-aa245710b5ee,0,2f5a7fc,1467061951,122369961984,18.6,18.6,128.3,124.3,4.1,8.3,8.3,7.9,1,7.3,11523,8617,2906,0,51,0,1.755,100,51,0,0,0,0,3.2,5,6.7,7.7,10,12.7,3.5,8.6,10.2,3.2,5.1,7,7.7,9.9,13.2,3.4,8.7,10.4,3.2,5,6.9,7.4,9.6,11.6,3.4,8.4,9.9,3.8,6.4,9,12.4,13.8,13.8,3.8,8,13.8,4.6,6.3,8.4,9.9,12.6,15.5,4.9,11.1,13.3,20,20,19.98,14.17,20,1.012,1,0.977,0.999,1809,1809,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,0,0,240,1.01,92989,824,807,0.1,,10664552,10664056,450,1.01,0.009,0,,,0,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+06:20:44  === round 3 of 5: i3b ===
+06:20:44  baseline: router to the source, writes on, databases reset
+06:20:45  router now: source
+06:20:45  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+06:20:46  seeding 1gb (run e9c0cfda-d620-485a-b764-8357d72f99bb)
+06:21:17  seeded: 1.48 GB
+06:21:18  the token from az is valid for 927 s
+06:21:20  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+06:21:20  load run 86dd76e8-828a-4e93-9d94-658da225464b
+06:23:24  event lauf_start (i3b)
+06:23:30  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.48 GB
+06:23:30  load before the migration: 120 s
+06:25:30  the token from az is valid for 675 s
+06:25:30  checking the preconditions
+06:25:40  schema version 1 on both sides, target empty, run 20261126062530
+06:25:40  marker table and publication i3_20261126062530 on the source
+06:25:41  schema migration on the target
+06:26:24  Kafka Connect is up
+06:26:39  the consumer runs (run i3b-20261126062530, topics i3-20261126062530.*)
+06:26:39  event anfangskopie_start (i3b: source connector created, snapshot)
+06:26:40  source connector i3-source-20261126062530 runs
+06:26:40  waiting for the snapshot (the source keeps taking writes)
+06:26:52  start marker inserted
+06:26:52  probe of the lag started (one row per 1 s in migration.marker of the source)
+06:26:52  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 296440 B
+06:27:04  consumer SNAPSHOT, snapshot rows 2000, lag 0 ms, slot reserved, held back 3522272 B
+06:27:15  consumer SNAPSHOT, snapshot rows 38087, lag 0 ms, slot reserved, held back 3722328 B
+06:27:27  consumer SNAPSHOT, snapshot rows 149444, lag 0 ms, slot reserved, held back 3878384 B
+06:27:38  consumer SNAPSHOT, snapshot rows 201332, lag 0 ms, slot reserved, held back 4067952 B
+06:27:49  consumer SNAPSHOT, snapshot rows 207117, lag 0 ms, slot reserved, held back 4316696 B
+06:28:01  consumer SNAPSHOT, snapshot rows 209444, lag 0 ms, slot reserved, held back 4532480 B
+06:28:12  consumer SNAPSHOT, snapshot rows 211947, lag 0 ms, slot reserved, held back 4763032 B
+06:28:23  consumer SNAPSHOT, snapshot rows 212813, lag 0 ms, slot reserved, held back 4789216 B
+06:28:35  consumer STREAM, snapshot rows 212869, lag 0 ms, slot reserved, held back 4978888 B
+06:28:46  consumer STREAM, snapshot rows 212869, lag 0 ms, slot reserved, held back 194136 B
+06:28:46  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 127 s)
+06:28:47  note k4_fk_verletzungen_mitte (0)
+06:28:47  K4 in the middle of the stream: 0 foreign key violations on the target (1 s)
+06:28:47  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+06:30:50  the token from az is valid for 355 s
+06:30:50  preparing the flip: the sequences of the target 1000000 ahead of the source, triggers for the rows of the application
+06:30:51  triggers on the tables of the target: 8
+06:30:51  the consumer applies late transactions of the source as TARGET_LEADS
+06:30:52  note lag_beim_umschalten_ms (0)
+06:30:52  probe of the lag stopped
+06:30:52  event umschalten_start (router to the target, the source is written until it is frozen)
+06:30:56  router now: target
+06:30:56  event umschalten_ende (answers carry X-Database: target)
+06:30:56  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+06:30:56  event schreibstopp (i3b: the source refuses writes, 4 s after the flip)
+06:30:58  end marker inserted 2 s after the freeze
+06:31:00  event lag_null (i3b: the consumer has applied the end marker, 4 s after the freeze of the source)
+06:31:00  the target has led for 8 s
+06:31:00  snapshot 00000000-000076FE-1 of the target exported, the session stays open until the checks are done
+06:31:01  event trigger_entfernt (i3b: snapshot exported, triggers dropped in 1 attempt(s) and 167 ms in the database, 1 s after the end marker)
+06:31:01  note trigger_entfernt_s (1)
+06:31:01  note trigger_drop_ms (167)
+06:31:01  note trigger_drop_versuche (1)
+06:31:01  arrivals of the probe: 267 rows in verzoegerung.csv
+06:31:01  note uebersprungen_vor_start (0)
+06:31:02  note k4_fk_verletzungen_ende (0)
+06:31:02  foreign key violations on the target at the end: 0
+06:31:02  note konflikte_uebersprungen (0)
+06:31:02  note konflikte_verletzt (0)
+06:31:02  note target_writes_zeilen (66)
+06:31:03  note zaehler_abweichungen_quelle (0)
+06:31:03  note zaehler_abweichungen_ziel (0)
+06:31:03  note zeilen_quelle (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51507,message_label=16529,message_recipient=127842)
+06:31:03  note zeilen_ziel (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51517,message_label=16529,message_recipient=127866)
+06:31:03  counters off: source 0, target 0 mailboxes; the target has rows that the source does not have (written there after the flip)
+06:31:03  waiting for the end of the load before the checks
+06:31:03  load after the migration: 120 s
+06:33:03  event lauf_ende (i3b)
+06:33:09  consistency check c7de222e-769d-475c-ab14-9aa566972260 in snapshot 00000000-000076FE-1
+06:34:16  note konsistenz_ergebnis (ok)
+06:34:16  note konsistenz_s (67)
+06:34:16  consistency check: ok (67 s)
+06:34:17  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+06:34:18  the consumer stopped
+06:34:27  topic __debezium-heartbeat.i3-20261126062530 deleted
+06:34:27  topic i3-20261126062530.migration.marker deleted
+06:34:27  topic i3-20261126062530.notifications deleted
+06:34:28  topic i3-20261126062530.public.app_user deleted
+06:34:28  topic i3-20261126062530.public.attachment deleted
+06:34:28  topic i3-20261126062530.public.folder deleted
+06:34:29  topic i3-20261126062530.public.label deleted
+06:34:29  topic i3-20261126062530.public.mailbox deleted
+06:34:29  topic i3-20261126062530.public.message deleted
+06:34:29  topic i3-20261126062530.public.message_label deleted
+06:34:29  topic i3-20261126062530.public.message_recipient deleted
+06:34:30  topic i3-20261126062530.transaction deleted
+06:34:30  Kafka Connect stopped
+06:34:31  slots left on the source: 0
+06:34:31  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1856,"found":1856,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+06:34:32  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T062120Z-i3b-86dd76e8-828a-4e93-9d94-658da225464b
+{"errorsByCode":{},"failed":0,"reads":{"failed":0,"latencyMs":{"max":22.2,"p50":3.5,"p95":5.7,"p99":7.1},"requests":8728},"requests":11661,"requestsByDatabase":{"quelle":9090,"ziel":2571},"writes":{"failed":0,"latencyMs":{"max":22.3,"p50":7.9,"p95":11.8,"p99":13.3},"requests":2933}}
+i3b,1,3,20261126T062120Z-i3b-86dd76e8-828a-4e93-9d94-658da225464b,0,2f5a7fc,1479792319,122245955584,18.6,18.6,127.5,126.2,4.2,,8.8,0,0,0,11661,8728,2933,0,0,0,0,100,0,0,0,0,0,3.2,4.8,6.5,7.6,9.7,13,3.4,8.5,10,3.3,4.8,6.8,7.7,10,11.3,3.5,8.9,10.2,3.2,4.7,5.8,7.4,10.2,12,3.4,8.7,10.6,4.7,6.2,8.8,9.2,13.5,13.5,4.9,11.8,13.5,4.8,6.1,7.8,10.7,12.8,14.6,5.1,11.7,13.2,20,20,20,20.06,19.99,1.047,1,1.024,1,1856,1856,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,66,0,0,241,1.01,94603,891,860,0.8,0,12570992,12570536,457,1.01,0.01,0,,,0,0,0,66,0,0,1,167,1,1.1,,1,1,1,1,1,1,1,1,1,1,,1,1,1
+06:34:32  === round 4 of 5: i3b ===
+06:34:32  baseline: router to the source, writes on, databases reset
+06:34:33  router now: source
+06:34:34  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+06:34:35  seeding 1gb (run b61c02a0-8009-447d-9910-22ee6151ddca)
+06:35:01  seeded: 1.48 GB
+06:35:03  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+06:35:03  load run 747fd8d8-7ba1-449a-a20f-f94af411ad59
+06:37:06  event lauf_start (i3b)
+06:37:12  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.48 GB
+06:37:12  load before the migration: 120 s
+06:39:12  checking the preconditions
+06:39:22  schema version 1 on both sides, target empty, run 20261126063912
+06:39:22  marker table and publication i3_20261126063912 on the source
+06:39:22  schema migration on the target
+06:40:07  Kafka Connect is up
+06:40:22  the consumer runs (run i3b-20261126063912, topics i3-20261126063912.*)
+06:40:22  event anfangskopie_start (i3b: source connector created, snapshot)
+06:40:27  source connector i3-source-20261126063912 runs
+06:40:27  waiting for the snapshot (the source keeps taking writes)
+06:40:39  start marker inserted
+06:40:39  probe of the lag started (one row per 1 s in migration.marker of the source)
+06:40:39  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 274776 B
+06:40:51  consumer SNAPSHOT, snapshot rows 17126, lag 0 ms, slot reserved, held back 486168 B
+06:41:03  consumer SNAPSHOT, snapshot rows 61934, lag 0 ms, slot reserved, held back 642872 B
+06:41:14  consumer SNAPSHOT, snapshot rows 208024, lag 0 ms, slot reserved, held back 109024 B
+06:41:25  consumer SNAPSHOT, snapshot rows 209365, lag 0 ms, slot reserved, held back 71272 B
+06:41:37  consumer SNAPSHOT, snapshot rows 210384, lag 0 ms, slot reserved, held back 338072 B
+06:41:48  consumer SNAPSHOT, snapshot rows 211261, lag 0 ms, slot reserved, held back 163600 B
+06:42:00  consumer SNAPSHOT, snapshot rows 212491, lag 0 ms, slot reserved, held back 120368 B
+06:42:11  consumer STREAM, snapshot rows 212888, lag 0 ms, slot reserved, held back 313808 B
+06:42:23  consumer STREAM, snapshot rows 212888, lag 0 ms, slot reserved, held back 254256 B
+06:42:23  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 121 s)
+06:42:23  note k4_fk_verletzungen_mitte (0)
+06:42:23  K4 in the middle of the stream: 0 foreign key violations on the target (0 s)
+06:42:23  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+06:44:27  preparing the flip: the sequences of the target 1000000 ahead of the source, triggers for the rows of the application
+06:44:28  triggers on the tables of the target: 8
+06:44:29  the consumer applies late transactions of the source as TARGET_LEADS
+06:44:30  note lag_beim_umschalten_ms (0)
+06:44:30  probe of the lag stopped
+06:44:30  event umschalten_start (router to the target, the source is written until it is frozen)
+06:44:34  router now: target
+06:44:34  event umschalten_ende (answers carry X-Database: target)
+06:44:34  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+06:44:34  event schreibstopp (i3b: the source refuses writes, 4 s after the flip)
+06:44:37  end marker inserted 3 s after the freeze
+06:44:38  event lag_null (i3b: the consumer has applied the end marker, 4 s after the freeze of the source)
+06:44:38  the target has led for 8 s
+06:44:39  snapshot 00000019-00002295-1 of the target exported, the session stays open until the checks are done
+06:44:40  event trigger_entfernt (i3b: snapshot exported, triggers dropped in 1 attempt(s) and 161 ms in the database, 1 s after the end marker)
+06:44:40  note trigger_entfernt_s (2)
+06:44:40  note trigger_drop_ms (161)
+06:44:40  note trigger_drop_versuche (1)
+06:44:40  arrivals of the probe: 257 rows in verzoegerung.csv
+06:44:40  note uebersprungen_vor_start (0)
+06:44:40  note k4_fk_verletzungen_ende (0)
+06:44:40  foreign key violations on the target at the end: 0
+06:44:40  note konflikte_uebersprungen (0)
+06:44:40  note konflikte_verletzt (0)
+06:44:41  note target_writes_zeilen (59)
+06:44:41  note zaehler_abweichungen_quelle (0)
+06:44:41  note zaehler_abweichungen_ziel (0)
+06:44:41  note zeilen_quelle (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51526,message_label=16529,message_recipient=127856)
+06:44:42  note zeilen_ziel (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51538,message_label=16529,message_recipient=127880)
+06:44:42  counters off: source 0, target 0 mailboxes; the target has rows that the source does not have (written there after the flip)
+06:44:42  waiting for the end of the load before the checks
+06:44:43  load after the migration: 120 s
+06:46:43  event lauf_ende (i3b)
+06:46:50  consistency check 3147ef6c-c76d-4814-ab91-6a116cf5dd73 in snapshot 00000019-00002295-1
+06:48:02  note konsistenz_ergebnis (ok)
+06:48:02  note konsistenz_s (72)
+06:48:02  consistency check: ok (72 s)
+06:48:02  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+06:48:04  the consumer stopped
+06:48:13  topic __debezium-heartbeat.i3-20261126063912 deleted
+06:48:13  topic i3-20261126063912.migration.marker deleted
+06:48:14  topic i3-20261126063912.notifications deleted
+06:48:14  topic i3-20261126063912.public.app_user deleted
+06:48:14  topic i3-20261126063912.public.attachment deleted
+06:48:15  topic i3-20261126063912.public.folder deleted
+06:48:15  topic i3-20261126063912.public.label deleted
+06:48:15  topic i3-20261126063912.public.mailbox deleted
+06:48:16  topic i3-20261126063912.public.message deleted
+06:48:16  topic i3-20261126063912.public.message_label deleted
+06:48:16  topic i3-20261126063912.public.message_recipient deleted
+06:48:16  topic i3-20261126063912.transaction deleted
+06:48:17  Kafka Connect stopped
+06:48:18  slots left on the source: 0
+06:48:18  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1890,"found":1890,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+06:48:18  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T063503Z-i3b-747fd8d8-7ba1-449a-a20f-f94af411ad59
+{"errorsByCode":{},"failed":0,"reads":{"failed":0,"latencyMs":{"max":787.6,"p50":3.6,"p95":5.9,"p99":8.1},"requests":8755},"requests":11588,"requestsByDatabase":{"quelle":9001,"ziel":2587},"writes":{"failed":0,"latencyMs":{"max":747.9,"p50":8.1,"p95":12.9,"p99":15.6},"requests":2833}}
+i3b,1,4,20261126T063503Z-i3b-747fd8d8-7ba1-449a-a20f-f94af411ad59,0,2f5a7fc,1479620287,122229473280,18.6,18.6,121,127.8,4.2,,9,0,0,0,11588,8755,2833,0,0,0,0,100,0,0,0,0,0,3.5,5.2,139.4,7.9,10.3,345.4,3.7,9.2,189.5,3.4,4.9,6.4,7.7,9.9,11.9,3.5,8.6,10.3,3.4,4.9,6.2,7.7,9.7,11.3,3.6,8.6,10,4.7,6.1,9.3,9.6,14,19.1,5.1,12.9,19.1,5.2,6.7,9.5,11.7,14.2,16.3,5.5,12.8,14.8,20,19.99,20,20.03,20,0.935,0.999,0.935,1,1890,1890,0,0,0,0,ok,72,8,0,0,0,0,0,0,0,59,0,0,232,1.01,86230,1000,910,0.2,0,13970680,13969824,455,1.01,0.011,0,,,0,0,0,59,0,0,2,161,1,1.1,,1,1,1,1,1,1,1,1,1,1,,1,1,1
+06:48:19  === round 4 of 5: i3a ===
+06:48:19  baseline: router to the source, writes on, databases reset
+06:48:21  router now: source
+06:48:22  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+06:48:23  seeding 1gb (run 02dcc69c-f19a-48ec-b2c0-bd9fdbc1311f)
+06:48:49  seeded: 1.48 GB
+06:48:50  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+06:48:50  load run 0fa9c952-fcc9-47e4-bb4c-b3368538ecc2
+06:50:53  event lauf_start (i3a)
+06:51:00  setup recorded: PostgreSQL 18.6, free storage of the source 114 GiB, data 1.47 GB
+06:51:00  load before the migration: 120 s
+06:53:00  checking the preconditions
+06:53:13  schema version 1 on both sides, target empty, run 20261126065300
+06:53:13  marker table and publication i3_20261126065300 on the source
+06:53:13  schema migration on the target
+06:53:57  Kafka Connect is up
+06:54:13  the consumer runs (run i3a-20261126065300, topics i3-20261126065300.*)
+06:54:13  event anfangskopie_start (i3a: source connector created, snapshot)
+06:54:15  source connector i3-source-20261126065300 runs
+06:54:15  waiting for the snapshot (the source keeps taking writes)
+06:54:27  start marker inserted
+06:54:27  probe of the lag started (one row per 1 s in migration.marker of the source)
+06:54:27  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 202536 B
+06:54:39  consumer SNAPSHOT, snapshot rows 12142, lag 0 ms, slot reserved, held back 569824 B
+06:54:50  consumer SNAPSHOT, snapshot rows 42930, lag 0 ms, slot reserved, held back 1027752 B
+06:55:02  consumer SNAPSHOT, snapshot rows 178926, lag 0 ms, slot reserved, held back 1176504 B
+06:55:13  consumer SNAPSHOT, snapshot rows 209284, lag 0 ms, slot reserved, held back 509560 B
+06:55:25  consumer SNAPSHOT, snapshot rows 210152, lag 0 ms, slot reserved, held back 440416 B
+06:55:36  consumer SNAPSHOT, snapshot rows 211253, lag 0 ms, slot reserved, held back 193240 B
+06:55:47  consumer SNAPSHOT, snapshot rows 212121, lag 0 ms, slot reserved, held back 469184 B
+06:55:59  consumer STREAM, snapshot rows 212937, lag 91061 ms, slot reserved, held back 351224 B
+06:56:10  consumer STREAM, snapshot rows 212937, lag 0 ms, slot reserved, held back 248416 B
+06:56:22  consumer STREAM, snapshot rows 212937, lag 0 ms, slot reserved, held back 530608 B
+06:56:22  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 129 s)
+06:56:22  note k4_fk_verletzungen_mitte (0)
+06:56:22  K4 in the middle of the stream: 0 foreign key violations on the target (0 s)
+06:56:22  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+06:58:26  probe of the lag stopped
+06:58:26  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+06:58:26  event schreibstopp (i3a: writes refused until the router points to the target)
+06:58:28  end marker inserted 2 s after the freeze
+06:58:30  event lag_null (i3a: the consumer has applied the end marker, 4 s after the freeze)
+06:58:30  copying the values of the sequences
+06:58:30  counting the rows on both sides
+06:58:30  counting took 0 s
+06:58:30  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51539,message_label=16529,message_recipient=127884
+06:58:31  snapshot 0000001F-00001E6F-1 of the target exported
+06:58:31  event umschalten_start (router to the target)
+06:58:34  router now: target
+06:58:34  event umschalten_ende (answers carry X-Database: target)
+06:58:34  downtime of the writes: 8 s (from the write freeze to the router switch)
+06:58:34  arrivals of the probe: 265 rows in verzoegerung.csv
+06:58:34  note uebersprungen_vor_start (0)
+06:58:34  note k4_fk_verletzungen_ende (0)
+06:58:34  foreign key violations on the target at the end: 0
+06:58:34  waiting for the end of the load before the checks
+06:58:35  load after the migration: 120 s
+07:00:35  event lauf_ende (i3a)
+07:00:40  consistency check daaa5d45-c355-45b0-85da-fe22242b2ea3 in snapshot 0000001F-00001E6F-1
+07:01:47  note konsistenz_ergebnis (ok)
+07:01:47  note konsistenz_s (67)
+07:01:47  consistency check: ok (67 s)
+07:01:48  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+07:01:49  the consumer stopped
+07:01:58  topic __debezium-heartbeat.i3-20261126065300 deleted
+07:01:58  topic i3-20261126065300.migration.marker deleted
+07:01:59  topic i3-20261126065300.notifications deleted
+07:01:59  topic i3-20261126065300.public.app_user deleted
+07:02:00  topic i3-20261126065300.public.attachment deleted
+07:02:00  topic i3-20261126065300.public.folder deleted
+07:02:00  topic i3-20261126065300.public.label deleted
+07:02:00  topic i3-20261126065300.public.mailbox deleted
+07:02:00  topic i3-20261126065300.public.message deleted
+07:02:01  topic i3-20261126065300.public.message_label deleted
+07:02:01  topic i3-20261126065300.public.message_recipient deleted
+07:02:01  topic i3-20261126065300.transaction deleted
+07:02:02  Kafka Connect stopped
+07:02:03  slots left on the source: 0
+07:02:03  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1884,"found":1884,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+07:02:03  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T064850Z-i3a-0fa9c952-fcc9-47e4-bb4c-b3368538ecc2
+{"errorsByCode":{"503":32},"failed":32,"reads":{"failed":0,"latencyMs":{"max":19.1,"p50":3.4,"p95":5.4,"p99":6.7},"requests":8839},"requests":11701,"requestsByDatabase":{"quelle":9265,"ziel":2436},"writes":{"failed":32,"latencyMs":{"max":57.6,"p50":7.8,"p95":12.2,"p99":14.4},"requests":2862}}
+i3a,1,4,20261126T064850Z-i3a-0fa9c952-fcc9-47e4-bb4c-b3368538ecc2,0,2f5a7fc,1473255103,122421067776,18.6,18.6,128.7,124,4.1,8,8,7.5,1,7.3,11701,8839,2862,0,32,0,1.118,100,32,0,0,0,0,3.2,4.6,5.9,7.4,8.9,10.3,3.3,8.1,9.2,3.2,4.8,6.3,7.6,9.6,10.8,3.4,8.5,9.8,3.2,4.6,5.9,7.5,9.4,11,3.3,8.3,9.6,3.5,5.6,9.7,13.5,15.2,15.2,3.5,6.6,15.2,4.6,6,8.3,10.4,13.9,18.5,4.9,12.3,14.4,20,20,20,16.08,20,1.049,1,1.025,1,1884,1884,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,0,0,239,1.01,90881,1029,798,0,,10381376,10381120,453,1.01,0.008,0,,,0,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+07:02:03  === round 4 of 5: i2 ===
+07:02:03  baseline: router to the source, writes on, databases reset
+07:02:06  router now: source
+07:02:06  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+07:02:08  seeding 1gb (run 1548bfdb-951e-4df6-9a44-e8f29144c870)
+07:02:44  seeded: 1.48 GB
+07:02:45  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+07:02:45  load run 1e6fbda8-b3dd-45a1-a018-f0fcffb65dc3
+07:04:48  event lauf_start (i2)
+07:04:54  setup recorded: PostgreSQL 18.6, free storage of the source 114 GiB, data 1.48 GB
+07:04:54  load before the migration: 120 s
+07:06:54  the token from az is valid for 1726 s
+07:06:54  checking the preconditions
+07:07:03  schema version 1 on both sides, target empty, run 20261126070654
+07:07:04  publication i2_20261126070654 on the source (with migration.marker for the probe)
+07:07:04  foreign keys of the target dropped for the copy: 11
+07:07:48  Kafka Connect is up
+07:07:49  event anfangskopie_start (i2: source connector and JDBC sink created, snapshot)
+07:07:55  source connector i2-source-20261126070654 runs
+07:08:08  sink connector i2-sink-20261126070654 runs
+07:08:08  probe of the lag started (one row per 1 s in migration.marker of the source)
+07:08:08  waiting for the snapshot (the source keeps taking writes)
+07:08:23  snapshot running, sink lag 25815 records, slot reserved, held back 4603696 B
+07:08:37  snapshot running, sink lag 49441 records, slot reserved, held back 4898432 B
+07:08:53  snapshot running, sink lag 71418 records, slot reserved, held back 5070376 B
+07:09:08  snapshot running, sink lag 95091 records, slot reserved, held back 5331480 B
+07:09:20  Debezium has read the snapshot
+07:09:23  snapshot 1, sink lag 45313 records, slot reserved, held back 5683728 B
+07:09:38  snapshot 1, sink lag 2088 records, slot reserved, held back 677192 B
+07:09:52  snapshot 1, sink lag 310 records, slot reserved, held back 589192 B
+07:10:07  snapshot 1, sink lag 164 records, slot reserved, held back 302744 B
+07:10:22  snapshot 1, sink lag 76 records, slot reserved, held back 573384 B
+07:10:23  event anfangskopie_ende (snapshot and sink: 154 s)
+07:10:23  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+07:12:36  the token from az is valid for 1384 s
+07:12:36  probe of the lag stopped
+07:12:36  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+07:12:36  event schreibstopp (i2: writes refused until the router points to the target)
+07:12:39  final position of the source: BF/5C490C98 (inside one update that changes nothing)
+07:12:51  Debezium has confirmed BF/5C490C98 after 15 s
+07:12:59  event lag_null (i2: Debezium and the sink have everything up to BF/5C490C98, 23 s after the freeze)
+07:12:59  copying the values of the sequences
+07:13:00  foreign keys added back (NOT VALID) in 1 s
+07:13:00  counting the rows on both sides
+07:13:00  counting took 0 s
+07:13:00  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51599,message_label=16529,message_recipient=128008
+07:13:00  snapshot 00000007-00004C55-1 of the target exported
+07:13:00  event umschalten_start (router to the target)
+07:13:03  router now: target
+07:13:03  event umschalten_ende (answers carry X-Database: target)
+07:13:04  arrivals of the probe: 269 rows in verzoegerung.csv
+07:13:04  downtime of the writes: 28 s (from the write freeze to the router switch)
+07:13:04  note fk_validierung_s (0)
+07:13:04  removing the connectors, the slot, the publication, the schemas migration and the topics of the run
+07:13:12  topic __debezium-heartbeat.i2-20261126070654 deleted
+07:13:12  topic i2-20261126070654.migration.marker deleted
+07:13:12  topic i2-20261126070654.public.app_user deleted
+07:13:13  topic i2-20261126070654.public.attachment deleted
+07:13:13  topic i2-20261126070654.public.folder deleted
+07:13:13  topic i2-20261126070654.public.label deleted
+07:13:13  topic i2-20261126070654.public.mailbox deleted
+07:13:13  topic i2-20261126070654.public.message deleted
+07:13:14  topic i2-20261126070654.public.message_label deleted
+07:13:14  topic i2-20261126070654.public.message_recipient deleted
+07:13:15  Kafka Connect stopped
+07:13:16  slots left on the source: 0
+07:13:16  waiting for the end of the load before the checks
+07:13:16  load after the migration: 120 s
+07:15:16  event lauf_ende (i2)
+07:15:23  consistency check 0bd405ce-81e7-4b0b-bab7-a2ba3dd9cbeb in snapshot 00000007-00004C55-1
+07:16:30  note konsistenz_ergebnis (ok)
+07:16:30  note konsistenz_s (67)
+07:16:30  consistency check: ok (67 s)
+07:16:31  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1960,"found":1960,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+07:16:31  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T070245Z-i2-1e6fbda8-b3dd-45a1-a018-f0fcffb65dc3
+{"errorsByCode":{"503":126},"failed":126,"reads":{"failed":0,"latencyMs":{"max":18.5,"p50":3.5,"p95":6.0,"p99":7.6},"requests":9517},"requests":12624,"requestsByDatabase":{"quelle":9956,"ziel":2668},"writes":{"failed":126,"latencyMs":{"max":67.0,"p50":7.9,"p95":14.0,"p99":16.0},"requests":3107}}
+i2,1,4,20261126T070245Z-i2-1e6fbda8-b3dd-45a1-a018-f0fcffb65dc3,0,2f5a7fc,1479603903,123213373440,18.6,18.6,154.3,133.3,22.6,26.9,26.9,26.5,1,26.1,12624,9517,3107,0,126,0,4.055,100,126,0,0,0,0,3.3,4.9,7,7.6,9.7,11.2,3.5,8.5,9.9,3.3,4.9,6.2,7.6,9.9,11.7,3.5,8.5,10.1,3.2,4.6,6.1,7.6,9.3,12.1,3.3,8.4,9.6,3.5,6.8,12,14.8,16.7,16.7,3.5,7,14.8,5.3,6.8,8.7,12.1,15.7,18.9,5.6,14.1,16,20,20,20,15.36,19.99,1,1,0.988,1,1960,1960,0,0,0,0,ok,67,8,0,0,0,0,0,0,0,0,,,269,1.02,67190,989,891,1,,11990400,11989976,296,1.01,0.01,0,0,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+07:16:31  === round 4 of 5: i1 ===
+07:16:31  baseline: router to the source, writes on, databases reset
+07:16:33  router now: source
+07:16:33  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+07:16:34  seeding 1gb (run 9f2a1e9f-0106-4767-aa34-0db97b23148c)
+07:17:00  seeded: 1.48 GB
+07:17:01  the token from az is valid for 1119 s
+07:17:03  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+07:17:03  load run 1fe42eb8-506a-4536-8c4b-d06ff36b5335
+07:19:06  event lauf_start (i1)
+07:19:12  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.48 GB
+07:19:12  load before the migration: 120 s
+07:21:12  the token from az is valid for 868 s
+07:21:12  checking the preconditions
+07:21:16  schema version 1 on both sides, target empty, no replication objects, owner of the tables "id-mailbox-proto-source-gerwestce-001"
+07:21:17  publication i1_pub on the source (with migration.marker for the probe)
+07:21:17  event anfangskopie_start (create subscription, copy_data)
+psql:<stdin>:1: NOTICE:  created replication slot "i1_sub" on publisher
+07:21:18  subscription i1_sub on the target
+07:21:18  probe of the lag started (one row per 1 s in migration.marker of the source)
+07:21:18  waiting for the copy of the tables (the source keeps taking writes)
+07:21:29  tables ready 8/9, slot reserved, lag 4328 B, held back 145080 B
+07:21:39  tables ready 8/9, slot reserved, lag 9192 B, held back 301136 B
+07:21:50  tables ready 8/9, slot reserved, lag 4352 B, held back 492760 B
+07:22:01  tables ready 8/9, slot reserved, lag 13040 B, held back 177592 B
+07:22:11  tables ready 9/9, slot reserved, lag 4632 B, held back 137872 B
+07:22:11  event anfangskopie_ende (copy took 54 s)
+07:22:11  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+07:24:16  waiting for a lag below 262144 B
+07:24:16  lag 3328 B
+07:24:17  the token from az is valid for 683 s
+07:24:17  probe of the lag stopped
+07:24:17  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+07:24:17  event schreibstopp (i1: writes refused until the router points to the target)
+07:24:19  final position of the source: BF/BB226490
+07:24:19  event lag_null (i1: the target has everything up to BF/BB226490, 2 s after the freeze)
+07:24:20  copying the values of the sequences
+07:24:20  counting the rows on both sides
+07:24:20  counting took 0 s
+07:24:20  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51172,message_label=16529,message_recipient=127136
+07:24:20  snapshot 00000017-0000221C-1 of the target exported
+07:24:20  event umschalten_start (router to the target)
+07:24:25  router now: target
+07:24:25  event umschalten_ende (answers carry X-Database: target)
+07:24:25  downtime of the writes: 8 s (from the write freeze to the router switch)
+07:24:25  arrivals of the probe: 179 rows in verzoegerung.csv
+07:24:25  removing the subscription, the slot, the publication and the schemas migration
+07:24:27  slots left on the source: 0
+07:24:27  waiting for the end of the load before the checks
+07:24:27  load after the migration: 120 s
+07:26:27  event lauf_ende (i1)
+07:26:29  consistency check 97680d7d-9163-49a9-810e-8b08fea84166 in snapshot 00000017-0000221C-1
+07:27:40  note konsistenz_ergebnis (ok)
+07:27:40  note konsistenz_s (72)
+07:27:40  consistency check: ok (72 s)
+07:27:41  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1495,"found":1495,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+07:27:42  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T071703Z-i1-1fe42eb8-506a-4536-8c4b-d06ff36b5335
+{"errorsByCode":{"503":40},"failed":40,"reads":{"failed":0,"latencyMs":{"max":20.8,"p50":3.8,"p95":6.2,"p99":7.6},"requests":6728},"requests":8885,"requestsByDatabase":{"quelle":6412,"ziel":2473},"writes":{"failed":40,"latencyMs":{"max":57.0,"p50":8.2,"p95":14.1,"p99":16.5},"requests":2157}}
+i1,1,4,20261126T071703Z-i1-1fe42eb8-506a-4536-8c4b-d06ff36b5335,0,2f5a7fc,1479718591,122396565504,18.6,18.6,54.3,125.6,2.5,7.6,7.6,7.7,1,6.6,8885,6728,2157,0,40,0,1.854,100,40,0,0,0,0,3.4,4.9,6.5,7.7,10,12.4,3.6,8.6,10.2,3.4,5.4,7.1,7.8,10.4,11.9,3.7,8.7,11.1,3.4,4.9,6.3,7.8,10,11.2,3.5,8.6,10.1,4,8.5,11.5,,,,4,8.5,11.5,5.3,6.8,8.4,12.1,15.9,19.9,5.6,13.8,16.1,20,20,19.99,14.94,20,1.012,1,1,0.999,1495,1495,0,0,0,0,ok,72,8,0,0,0,0,0,0,0,0,,,179,1.01,871,11,3,0.9,,5746248,54664,187,1.01,0.005,0,,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+07:27:42  === round 5 of 5: i1 ===
+07:27:42  baseline: router to the source, writes on, databases reset
+07:27:45  router now: source
+07:27:45  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+07:27:46  seeding 1gb (run 9b9ef55c-f2f0-47cd-8ce9-a8f31ef98f00)
+07:28:17  seeded: 1.48 GB
+07:28:18  the token from az is valid for 442 s
+07:28:19  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+07:28:19  load run 4ce412a8-c2f7-4977-adca-0e13c980bb32
+07:30:22  event lauf_start (i1)
+07:30:27  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.48 GB
+07:30:27  load before the migration: 120 s
+07:32:28  checking the preconditions
+07:32:33  schema version 1 on both sides, target empty, no replication objects, owner of the tables "id-mailbox-proto-source-gerwestce-001"
+07:32:33  publication i1_pub on the source (with migration.marker for the probe)
+07:32:33  event anfangskopie_start (create subscription, copy_data)
+psql:<stdin>:1: NOTICE:  created replication slot "i1_sub" on publisher
+07:32:34  subscription i1_sub on the target
+07:32:34  probe of the lag started (one row per 1 s in migration.marker of the source)
+07:32:34  waiting for the copy of the tables (the source keeps taking writes)
+07:32:45  tables ready 8/9, slot reserved, lag 4776 B, held back 123720 B
+07:32:55  tables ready 8/9, slot reserved, lag 7896 B, held back 43432 B
+07:33:06  tables ready 8/9, slot reserved, lag 9424 B, held back 213760 B
+07:33:17  tables ready 9/9, slot reserved, lag 3976 B, held back 407520 B
+07:33:17  event anfangskopie_ende (copy took 44 s)
+07:33:17  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+07:35:22  waiting for a lag below 262144 B
+07:35:22  lag 0 B
+07:35:22  probe of the lag stopped
+07:35:22  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+07:35:22  event schreibstopp (i1: writes refused until the router points to the target)
+07:35:24  final position of the source: C0/1A261AF8
+07:35:25  event lag_null (i1: the target has everything up to C0/1A261AF8, 3 s after the freeze)
+07:35:25  copying the values of the sequences
+07:35:25  counting the rows on both sides
+07:35:25  counting took 0 s
+07:35:25  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51124,message_label=16529,message_recipient=127067
+07:35:26  snapshot 0000000C-00002412-1 of the target exported
+07:35:26  event umschalten_start (router to the target)
+07:35:28  router now: target
+07:35:28  event umschalten_ende (answers carry X-Database: target)
+07:35:28  downtime of the writes: 6 s (from the write freeze to the router switch)
+07:35:28  arrivals of the probe: 168 rows in verzoegerung.csv
+07:35:28  removing the subscription, the slot, the publication and the schemas migration
+07:35:29  slots left on the source: 0
+07:35:29  waiting for the end of the load before the checks
+07:35:30  load after the migration: 120 s
+07:37:30  event lauf_ende (i1)
+07:37:37  consistency check d591844f-89ec-4348-946d-6062b7be8b61 in snapshot 0000000C-00002412-1
+07:38:49  note konsistenz_ergebnis (ok)
+07:38:49  note konsistenz_s (72)
+07:38:49  consistency check: ok (72 s)
+07:38:50  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1434,"found":1434,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+07:38:50  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T072819Z-i1-4ce412a8-c2f7-4977-adca-0e13c980bb32
+{"errorsByCode":{"503":21},"failed":21,"reads":{"failed":0,"latencyMs":{"max":17.1,"p50":3.5,"p95":6.2,"p99":7.6},"requests":6452},"requests":8639,"requestsByDatabase":{"quelle":6167,"ziel":2472},"writes":{"failed":21,"latencyMs":{"max":22.9,"p50":7.8,"p95":14.2,"p99":16.4},"requests":2187}}
+i1,1,5,20261126T072819Z-i1-4ce412a8-c2f7-4977-adca-0e13c980bb32,0,2f5a7fc,1475212991,122261225472,18.6,18.6,43.6,125.2,2.5,5.4,5.4,4.5,1,4.3,8639,6452,2187,0,21,0,0.96,100,21,0,0,0,0,3.2,4.9,6.3,7.5,9,10.5,3.4,8.3,9.3,3.3,5.4,8.8,7.6,11.1,15.2,3.5,8.7,13.1,3.1,4.8,6.2,7.3,9.6,11.2,3.3,8.2,9.9,3.5,5.6,7.5,12.1,21.9,21.9,3.7,7.6,21.9,5.3,6.7,8.3,12.1,15.9,17.5,5.7,13.9,16.1,20,19.99,20,16.11,20,1.048,0.999,0.988,1,1434,1434,0,0,0,0,ok,72,8,0,0,0,0,0,0,0,0,,,168,1.01,556,14,3,0.5,,5580456,36032,174,1.01,0.005,0,,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+07:38:50  === round 5 of 5: i2 ===
+07:38:50  baseline: router to the source, writes on, databases reset
+07:38:54  router now: source
+07:38:54  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+07:38:55  seeding 1gb (run 38788f7c-963a-4221-8943-66cb76eb969e)
+07:39:26  seeded: 1.48 GB
+07:39:27  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+07:39:27  load run 97c79f81-8e84-4222-a34e-56fabc4efc55
+07:41:31  event lauf_start (i2)
+07:41:36  setup recorded: PostgreSQL 18.6, free storage of the source 114 GiB, data 1.48 GB
+07:41:36  load before the migration: 120 s
+07:43:36  checking the preconditions
+07:43:45  schema version 1 on both sides, target empty, run 20261126074336
+07:43:45  publication i2_20261126074336 on the source (with migration.marker for the probe)
+07:43:46  foreign keys of the target dropped for the copy: 11
+07:44:29  Kafka Connect is up
+07:44:30  event anfangskopie_start (i2: source connector and JDBC sink created, snapshot)
+07:44:32  source connector i2-source-20261126074336 runs
+07:44:41  sink connector i2-sink-20261126074336 runs
+07:44:41  probe of the lag started (one row per 1 s in migration.marker of the source)
+07:44:41  waiting for the snapshot (the source keeps taking writes)
+07:44:54  snapshot running, sink lag 4177 records, slot reserved, held back 940560 B
+07:45:10  snapshot running, sink lag 27414 records, slot reserved, held back 1505896 B
+07:45:24  snapshot running, sink lag 30912 records, slot reserved, held back 9924936 B
+07:45:39  snapshot running, sink lag 68654 records, slot reserved, held back 10395384 B
+07:45:52  Debezium has read the snapshot
+07:45:55  snapshot 1, sink lag 91639 records, slot reserved, held back 10830072 B
+07:46:10  snapshot 1, sink lag 11072 records, slot reserved, held back 284024 B
+07:46:24  snapshot 1, sink lag 1095 records, slot reserved, held back 527360 B
+07:46:39  snapshot 1, sink lag 89 records, slot reserved, held back 512016 B
+07:46:54  snapshot 1, sink lag 137 records, slot reserved, held back 801568 B
+07:46:55  event anfangskopie_ende (snapshot and sink: 145 s)
+07:46:55  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+07:48:55  probe of the lag stopped
+07:48:55  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+07:48:55  event schreibstopp (i2: writes refused until the router points to the target)
+07:48:57  final position of the source: C0/794AB040 (inside one update that changes nothing)
+07:49:13  Debezium has confirmed C0/794AB040 after 18 s
+07:49:21  event lag_null (i2: Debezium and the sink have everything up to C0/794AB040, 26 s after the freeze)
+07:49:21  copying the values of the sequences
+07:49:22  foreign keys added back (NOT VALID) in 1 s
+07:49:22  counting the rows on both sides
+07:49:22  counting took 0 s
+07:49:22  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51478,message_label=16529,message_recipient=127769
+07:49:22  snapshot 00000029-00003FCB-1 of the target exported
+07:49:22  event umschalten_start (router to the target)
+07:49:25  router now: target
+07:49:25  event umschalten_ende (answers carry X-Database: target)
+07:49:25  arrivals of the probe: 254 rows in verzoegerung.csv
+07:49:25  downtime of the writes: 30 s (from the write freeze to the router switch)
+07:49:25  note fk_validierung_s (0)
+07:49:25  removing the connectors, the slot, the publication, the schemas migration and the topics of the run
+07:49:34  topic __debezium-heartbeat.i2-20261126074336 deleted
+07:49:34  topic i2-20261126074336.migration.marker deleted
+07:49:34  topic i2-20261126074336.public.app_user deleted
+07:49:34  topic i2-20261126074336.public.attachment deleted
+07:49:34  topic i2-20261126074336.public.folder deleted
+07:49:34  topic i2-20261126074336.public.label deleted
+07:49:34  topic i2-20261126074336.public.mailbox deleted
+07:49:35  topic i2-20261126074336.public.message deleted
+07:49:35  topic i2-20261126074336.public.message_label deleted
+07:49:35  topic i2-20261126074336.public.message_recipient deleted
+07:49:36  Kafka Connect stopped
+07:49:37  slots left on the source: 0
+07:49:37  waiting for the end of the load before the checks
+07:49:37  load after the migration: 120 s
+07:51:37  event lauf_ende (i2)
+07:51:44  consistency check 52aa7336-9233-471d-862a-6c39c1fa7278 in snapshot 00000029-00003FCB-1
+07:52:46  note konsistenz_ergebnis (ok)
+07:52:46  note konsistenz_s (62)
+07:52:46  consistency check: ok (62 s)
+07:52:47  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1847,"found":1847,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+07:52:47  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T073927Z-i2-97c79f81-8e84-4222-a34e-56fabc4efc55
+{"errorsByCode":{"503":158},"failed":158,"reads":{"failed":0,"latencyMs":{"max":23.5,"p50":3.5,"p95":5.5,"p99":7.1},"requests":9100},"requests":12205,"requestsByDatabase":{"quelle":9539,"ziel":2666},"writes":{"failed":158,"latencyMs":{"max":25.1,"p50":7.8,"p95":12.0,"p99":13.7},"requests":3105}}
+i2,1,5,20261126T073927Z-i2-97c79f81-8e84-4222-a34e-56fabc4efc55,0,2f5a7fc,1479653055,122552999936,18.6,18.6,145,119.4,26.3,30.1,30.1,29.6,1,29.4,12205,9100,3105,0,158,0,5.089,100,158,0,0,0,0,3.3,4.9,6.4,7.5,9.6,10.7,3.5,8.5,10,3.3,5,6.4,7.6,9.9,11.4,3.5,8.7,10,3.2,4.8,6.6,7.5,9.8,12.7,3.4,8.6,10.4,3.4,6.8,10.2,11.3,13.4,13.4,3.4,7.1,11.3,4.5,6,7.8,10.1,13.4,16.8,4.8,12,13.6,20,19.99,20,14.78,20,1.024,0.999,1.012,1,1847,1847,0,0,0,0,ok,62,8,0,0,0,0,0,0,0,0,,,254,1.01,80224,1004,731,0.1,,11037056,11037000,284,1.01,0.009,0,0,,,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+07:52:47  === round 5 of 5: i3a ===
+07:52:47  baseline: router to the source, writes on, databases reset
+07:52:50  router now: source
+07:52:51  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+07:52:52  seeding 1gb (run 8bde6ca8-2cf2-4232-a805-8f02b028c3a0)
+07:53:18  seeded: 1.48 GB
+07:53:19  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+07:53:19  load run 53057b95-af24-4c71-af9f-4ed4baf16210
+07:55:22  event lauf_start (i3a)
+07:55:29  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.48 GB
+07:55:29  load before the migration: 120 s
+07:57:29  checking the preconditions
+07:57:40  schema version 1 on both sides, target empty, run 20261126075729
+07:57:40  marker table and publication i3_20261126075729 on the source
+07:57:41  schema migration on the target
+07:58:19  Kafka Connect is up
+07:58:35  the consumer runs (run i3a-20261126075729, topics i3-20261126075729.*)
+07:58:35  event anfangskopie_start (i3a: source connector created, snapshot)
+07:58:37  source connector i3-source-20261126075729 runs
+07:58:37  waiting for the snapshot (the source keeps taking writes)
+07:58:48  start marker inserted
+07:58:48  probe of the lag started (one row per 1 s in migration.marker of the source)
+07:58:49  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 197952 B
+07:59:00  consumer SNAPSHOT, snapshot rows 10135, lag 0 ms, slot reserved, held back 419520 B
+07:59:12  consumer SNAPSHOT, snapshot rows 45178, lag 0 ms, slot reserved, held back 3799088 B
+07:59:23  consumer SNAPSHOT, snapshot rows 179941, lag 0 ms, slot reserved, held back 161088 B
+07:59:35  consumer SNAPSHOT, snapshot rows 209158, lag 0 ms, slot reserved, held back 359992 B
+07:59:46  consumer SNAPSHOT, snapshot rows 210205, lag 0 ms, slot reserved, held back 277104 B
+07:59:58  consumer SNAPSHOT, snapshot rows 211522, lag 0 ms, slot reserved, held back 180800 B
+08:00:09  consumer SNAPSHOT, snapshot rows 212353, lag 0 ms, slot reserved, held back 374224 B
+08:00:21  consumer STREAM, snapshot rows 212864, lag 0 ms, slot reserved, held back 566216 B
+08:00:32  consumer STREAM, snapshot rows 212864, lag 0 ms, slot reserved, held back 248688 B
+08:00:32  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 117 s)
+08:00:33  note k4_fk_verletzungen_mitte (0)
+08:00:33  K4 in the middle of the stream: 0 foreign key violations on the target (1 s)
+08:00:33  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+08:02:36  probe of the lag stopped
+08:02:36  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+08:02:36  event schreibstopp (i3a: writes refused until the router points to the target)
+08:02:38  end marker inserted 2 s after the freeze
+08:02:40  event lag_null (i3a: the consumer has applied the end marker, 4 s after the freeze)
+08:02:40  copying the values of the sequences
+08:02:40  counting the rows on both sides
+08:02:41  counting took 1 s
+08:02:41  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51454,message_label=16529,message_recipient=127722
+08:02:41  snapshot 0000001A-0000719E-1 of the target exported
+08:02:41  event umschalten_start (router to the target)
+08:02:44  router now: target
+08:02:44  event umschalten_ende (answers carry X-Database: target)
+08:02:44  downtime of the writes: 8 s (from the write freeze to the router switch)
+08:02:44  arrivals of the probe: 252 rows in verzoegerung.csv
+08:02:44  note uebersprungen_vor_start (0)
+08:02:45  note k4_fk_verletzungen_ende (0)
+08:02:45  foreign key violations on the target at the end: 0
+08:02:45  waiting for the end of the load before the checks
+08:02:45  load after the migration: 120 s
+08:04:45  event lauf_ende (i3a)
+08:04:51  consistency check be5d0bdd-fa58-4045-8f0d-df8bb721c150 in snapshot 0000001A-0000719E-1
+08:06:03  note konsistenz_ergebnis (ok)
+08:06:03  note konsistenz_s (73)
+08:06:03  consistency check: ok (73 s)
+08:06:03  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+08:06:05  the consumer stopped
+08:06:15  topic __debezium-heartbeat.i3-20261126075729 deleted
+08:06:15  topic i3-20261126075729.migration.marker deleted
+08:06:15  topic i3-20261126075729.notifications deleted
+08:06:16  topic i3-20261126075729.public.app_user deleted
+08:06:16  topic i3-20261126075729.public.attachment deleted
+08:06:16  topic i3-20261126075729.public.folder deleted
+08:06:16  topic i3-20261126075729.public.label deleted
+08:06:17  topic i3-20261126075729.public.mailbox deleted
+08:06:17  topic i3-20261126075729.public.message deleted
+08:06:17  topic i3-20261126075729.public.message_label deleted
+08:06:18  topic i3-20261126075729.public.message_recipient deleted
+08:06:18  topic i3-20261126075729.transaction deleted
+08:06:19  Kafka Connect stopped
+08:06:19  slots left on the source: 0
+08:06:19  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1808,"found":1808,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+08:06:20  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T075319Z-i3a-53057b95-af24-4c71-af9f-4ed4baf16210
+{"errorsByCode":{"503":32},"failed":32,"reads":{"failed":0,"latencyMs":{"max":730.0,"p50":3.6,"p95":6.1,"p99":7.6},"requests":8451},"requests":11324,"requestsByDatabase":{"quelle":8889,"ziel":2435},"writes":{"failed":32,"latencyMs":{"max":799.9,"p50":8.0,"p95":14.5,"p99":17.4},"requests":2873}}
+i3a,1,5,20261126T075319Z-i3a-53057b95-af24-4c71-af9f-4ed4baf16210,0,2f5a7fc,1479726783,122269831168,18.6,18.6,117.2,123.8,4.2,8.1,8.1,7.5,1,7.5,11324,8451,2873,0,32,0,1.114,100,32,0,0,0,0,3.2,4.8,6.8,7.6,9.5,11.7,3.4,8.4,9.7,3.4,4.9,6.9,7.6,10.3,13.5,3.6,8.8,10.7,3.4,5,6.2,7.6,9.4,10.6,3.6,8.5,9.6,3.6,6.6,9.6,14.2,34.9,34.9,3.6,9.6,23.6,5.3,6.6,8.1,12.5,16.2,18.2,5.6,14.5,16.6,20,20,20,16.12,20,1.048,1,1.012,1,1808,1808,0,0,0,0,ok,73,8,0,0,0,0,0,0,0,0,0,0,228,1.01,87818,840,784,0.1,,13258416,13257760,447,1.01,0.011,0,,,0,,,,,,,,,,,1,1,1,1,1,1,1,1,1,1,,1,,1
+08:06:20  === round 5 of 5: i3b ===
+08:06:20  baseline: router to the source, writes on, databases reset
+08:06:23  router now: source
+08:06:23  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+08:06:24  seeding 1gb (run 00eb9524-f8bb-4ddd-8881-72de25cdbb52)
+08:06:55  seeded: 1.48 GB
+08:06:57  starting the load: 20 requests/s through http://migration-router.migration-router.svc/api/v1
+08:06:57  load run 94019384-99a7-4e44-83ed-78597290f116
+08:09:00  event lauf_start (i3b)
+08:09:06  setup recorded: PostgreSQL 18.6, free storage of the source 113 GiB, data 1.47 GB
+08:09:06  load before the migration: 120 s
+08:11:06  checking the preconditions
+08:11:15  schema version 1 on both sides, target empty, run 20261126081106
+08:11:16  marker table and publication i3_20261126081106 on the source
+08:11:16  schema migration on the target
+08:11:55  Kafka Connect is up
+08:12:10  the consumer runs (run i3b-20261126081106, topics i3-20261126081106.*)
+08:12:10  event anfangskopie_start (i3b: source connector created, snapshot)
+08:12:16  source connector i3-source-20261126081106 runs
+08:12:16  waiting for the snapshot (the source keeps taking writes)
+08:12:27  start marker inserted
+08:12:27  probe of the lag started (one row per 1 s in migration.marker of the source)
+08:12:28  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 257512 B
+08:12:40  consumer SNAPSHOT, snapshot rows 19766, lag 0 ms, slot reserved, held back 471904 B
+08:12:51  consumer SNAPSHOT, snapshot rows 58480, lag 0 ms, slot reserved, held back 687856 B
+08:13:03  consumer SNAPSHOT, snapshot rows 208299, lag 0 ms, slot reserved, held back 153032 B
+08:13:14  consumer SNAPSHOT, snapshot rows 209530, lag 0 ms, slot reserved, held back 104720 B
+08:13:26  consumer SNAPSHOT, snapshot rows 210796, lag 0 ms, slot reserved, held back 293368 B
+08:13:37  consumer SNAPSHOT, snapshot rows 211821, lag 0 ms, slot reserved, held back 485544 B
+08:13:48  consumer SNAPSHOT, snapshot rows 212840, lag 0 ms, slot reserved, held back 141184 B
+08:13:59  consumer STREAM, snapshot rows 212840, lag 0 ms, slot reserved, held back 332128 B
+08:14:11  consumer STREAM, snapshot rows 212840, lag 0 ms, slot reserved, held back 284400 B
+08:14:11  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 121 s)
+08:14:11  note k4_fk_verletzungen_mitte (0)
+08:14:11  K4 in the middle of the stream: 0 foreign key violations on the target (0 s)
+08:14:11  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+08:16:15  the token from az is valid for 1696 s
+08:16:15  preparing the flip: the sequences of the target 1000000 ahead of the source, triggers for the rows of the application
+08:16:16  triggers on the tables of the target: 8
+08:16:17  the consumer applies late transactions of the source as TARGET_LEADS
+08:16:18  note lag_beim_umschalten_ms (0)
+08:16:18  probe of the lag stopped
+08:16:18  event umschalten_start (router to the target, the source is written until it is frozen)
+08:16:22  router now: target
+08:16:22  event umschalten_ende (answers carry X-Database: target)
+08:16:22  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+08:16:22  event schreibstopp (i3b: the source refuses writes, 4 s after the flip)
+08:16:25  end marker inserted 3 s after the freeze
+08:16:26  event lag_null (i3b: the consumer has applied the end marker, 4 s after the freeze of the source)
+08:16:26  the target has led for 8 s
+08:16:26  snapshot 0000001F-00001EDD-1 of the target exported, the session stays open until the checks are done
+08:16:27  event trigger_entfernt (i3b: snapshot exported, triggers dropped in 1 attempt(s) and 177 ms in the database, 1 s after the end marker)
+08:16:27  note trigger_entfernt_s (1)
+08:16:27  note trigger_drop_ms (177)
+08:16:27  note trigger_drop_versuche (1)
+08:16:27  arrivals of the probe: 256 rows in verzoegerung.csv
+08:16:27  note uebersprungen_vor_start (0)
+08:16:28  note k4_fk_verletzungen_ende (0)
+08:16:28  foreign key violations on the target at the end: 0
+08:16:28  note konflikte_uebersprungen (0)
+08:16:28  note konflikte_verletzt (0)
+08:16:28  note target_writes_zeilen (75)
+08:16:29  note zaehler_abweichungen_quelle (0)
+08:16:29  note zaehler_abweichungen_ziel (0)
+08:16:29  note zeilen_quelle (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51470,message_label=16529,message_recipient=127753)
+08:16:29  note zeilen_ziel (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51484,message_label=16529,message_recipient=127777)
+08:16:29  counters off: source 0, target 0 mailboxes; the target has rows that the source does not have (written there after the flip)
+08:16:29  waiting for the end of the load before the checks
+08:16:30  load after the migration: 120 s
+08:18:30  event lauf_ende (i3b)
+08:18:37  consistency check 1f946bdd-4391-476f-ba6f-b1307de0f28e in snapshot 0000001F-00001EDD-1
+08:19:39  note konsistenz_ergebnis (ok)
+08:19:39  note konsistenz_s (62)
+08:19:39  consistency check: ok (62 s)
+08:19:40  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+08:19:41  the consumer stopped
+08:19:50  topic __debezium-heartbeat.i3-20261126081106 deleted
+08:19:50  topic i3-20261126081106.migration.marker deleted
+08:19:51  topic i3-20261126081106.notifications deleted
+08:19:51  topic i3-20261126081106.public.app_user deleted
+08:19:51  topic i3-20261126081106.public.attachment deleted
+08:19:51  topic i3-20261126081106.public.folder deleted
+08:19:52  topic i3-20261126081106.public.label deleted
+08:19:52  topic i3-20261126081106.public.mailbox deleted
+08:19:52  topic i3-20261126081106.public.message deleted
+08:19:52  topic i3-20261126081106.public.message_label deleted
+08:19:53  topic i3-20261126081106.public.message_recipient deleted
+08:19:53  topic i3-20261126081106.transaction deleted
+08:19:54  Kafka Connect stopped
+08:19:55  slots left on the source: 0
+08:19:55  verifying the acknowledged writes in target (K3)
+{"acknowledgedWrites":1834,"found":1834,"missing":0,"duplicated":0,"different":0,"unknown":0,"examples":[]}
+08:19:55  results in /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/runs/20261126T080657Z-i3b-94019384-99a7-4e44-83ed-78597290f116
+{"errorsByCode":{},"failed":0,"reads":{"failed":0,"latencyMs":{"max":23.2,"p50":3.5,"p95":5.7,"p99":6.9},"requests":8560},"requests":11464,"requestsByDatabase":{"quelle":8890,"ziel":2574},"writes":{"failed":0,"latencyMs":{"max":24.0,"p50":8.0,"p95":12.6,"p99":14.5},"requests":2904}}
+i3b,1,5,20261126T080657Z-i3b-94019384-99a7-4e44-83ed-78597290f116,0,2f5a7fc,1473402559,122385608704,18.6,18.6,120.5,127.6,4.2,,8.7,0,0,0,11464,8560,2904,0,0,0,0,100,0,0,0,0,0,3.3,4.8,5.9,7.7,9.9,11.4,3.5,8.8,10.2,3.2,4.7,6.4,7.6,9.7,11.7,3.4,8.6,10,3.2,4.7,6.3,7.6,9.7,12.1,3.4,8.6,9.9,4.8,6.2,7.5,10.9,15.7,16.5,5.2,13.2,16.5,4.9,6.1,7.8,11.1,14.2,15.8,5.2,12.6,14.5,20,19.99,20,20.03,20,0.977,0.999,0.977,1,1834,1834,0,0,0,0,ok,62,8,0,0,0,0,0,0,0,75,0,0,231,1.01,82936,782,770,0.5,0,10783128,10782672,444,1.01,0.009,0,,,0,0,0,75,0,0,1,177,1,1.1,,1,1,1,1,1,1,1,1,1,1,,1,1,1
+08:19:55  baseline: router to the source, writes on, databases reset
+08:19:58  router now: source
+08:19:58  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: false
+08:19:59  series finished: /Users/sebastian/Developer/seschiessl/tool-migration/results/final/series-20261126T034633Z/summary.csv

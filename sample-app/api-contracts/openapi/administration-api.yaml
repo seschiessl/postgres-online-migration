@@ -1,0 +1,968 @@
+openapi: 3.0.3
+info:
+  title: Administration API
+  version: 0.1.0
+  description: |
+    The API of the administration service, the test tool of the migration experiments:
+
+    - **Seed** the database of the mailbox service with a large, realistic amount of data.
+    - **Reset** it to empty.
+    - **Stats**: sizes and row counts, to know what a run starts with.
+    - **Load runs**: a load generator that calls the mailbox service from the outside, at a fixed arrival
+      rate (open loop), and writes down every request. Its CSV files are the raw data of the thesis
+      (`anfragen.csv`, `ereignisse.csv`).
+    - **Verification** that every write that was acknowledged during a run is in a database exactly once.
+    - **Consistency checks** between two databases (`konsistenz.csv`).
+
+    Databases are named by an *alias* (`source`, `target`), the connections behind them are configuration of
+    the service. There is no authentication, the service is only reachable inside the private network,
+    and the destructive operations need an explicit confirmation.
+servers:
+  - url: /api/v1
+tags:
+  - name: Seed
+  - name: Reset
+  - name: Stats
+  - name: Load runs
+  - name: Consistency
+
+paths:
+  /databases/{alias}/stats:
+    parameters:
+      - $ref: "#/components/parameters/Alias"
+    get:
+      tags: [Stats]
+      operationId: getDatabaseStats
+      summary: Size and rows per table, and the current value of the sequences.
+      parameters:
+        - name: exact
+          in: query
+          description: Count the rows (slow on a large table). Otherwise the estimate of the statistics.
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: The statistics.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatabaseStats"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+
+  /seed-runs:
+    post:
+      tags: [Seed]
+      operationId: startSeedRun
+      summary: Fill a database with generated users, mailboxes and messages.
+      description: |
+        The data is written by the service directly to the database in bulk, not through the mailbox
+        API: ten gigabytes through HTTP would take hours. The same seed produces the same data.
+        Only one seed run or reset can run per database at a time.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeedRequest"
+      responses:
+        "202":
+          description: The run was started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeedRun"
+        "400":
+          $ref: "common.yaml#/components/responses/BadRequest"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+        "409":
+          $ref: "common.yaml#/components/responses/Conflict"
+    get:
+      tags: [Seed]
+      operationId: listSeedRuns
+      summary: The seed runs since the service started, newest first.
+      responses:
+        "200":
+          description: The runs.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SeedRun"
+
+  /seed-runs/{runId}:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    get:
+      tags: [Seed]
+      operationId: getSeedRun
+      summary: Progress of a seed run.
+      responses:
+        "200":
+          description: The run.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeedRun"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+    delete:
+      tags: [Seed]
+      operationId: cancelSeedRun
+      summary: Stop a running seed run. What was written stays.
+      responses:
+        "202":
+          description: The run is stopping.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeedRun"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+
+  /resets:
+    post:
+      tags: [Reset]
+      operationId: resetDatabase
+      summary: Delete all data of a database and start the sequences again.
+      description: |
+        Destructive. `confirm` has to be `RESET <alias>`, so a request meant for one environment cannot
+        hit another one. The tables and the schema stay, only the rows go (`TRUNCATE`). It is refused
+        (`409`) while a seed run or a load run uses the database.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetRequest"
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResetResult"
+        "400":
+          $ref: "common.yaml#/components/responses/BadRequest"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+        "409":
+          $ref: "common.yaml#/components/responses/Conflict"
+
+  /load-runs:
+    post:
+      tags: [Load runs]
+      operationId: startLoadRun
+      summary: Start a load run against a mailbox service.
+      description: |
+        Requests are started at the arrival rate of the scenario, whether the earlier ones are answered or
+        not (open loop). A closed loop would slow down together with the system and hide exactly the
+        slowdown a migration causes. Every request is recorded, see `getLoadRunRequests`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoadRunRequest"
+      responses:
+        "202":
+          description: The run was started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadRun"
+        "400":
+          $ref: "common.yaml#/components/responses/BadRequest"
+        "409":
+          $ref: "common.yaml#/components/responses/Conflict"
+    get:
+      tags: [Load runs]
+      operationId: listLoadRuns
+      summary: The load runs since the service started, newest first.
+      responses:
+        "200":
+          description: The runs.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LoadRun"
+
+  /load-runs/{runId}:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    get:
+      tags: [Load runs]
+      operationId: getLoadRun
+      summary: State and summary of a load run, also while it is running.
+      responses:
+        "200":
+          description: The run.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadRun"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+    delete:
+      tags: [Load runs]
+      operationId: stopLoadRun
+      summary: Stop a running load run. The requests that are in flight are still recorded.
+      responses:
+        "202":
+          description: The run is stopping.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoadRun"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+
+  /load-runs/{runId}/requests.csv:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    get:
+      tags: [Load runs]
+      operationId: getLoadRunRequests
+      summary: Every request of the run, as `anfragen.csv` of the thesis.
+      description: |
+        Columns: `zeit_utc`, `typ` (`lesen`/`schreiben`), `endpunkt` (the `operationId` of the mailbox
+        API), `status` (`ok`/`fehler`), `latenz_ms`, `fehlercode` (empty, or the HTTP status, or
+        `timeout`/`io`), `datenbank` (`quelle`/`ziel`, from `X-Database` of the answer; empty if there was
+        none), `datensatz_id` (for writes: the id of the written record). Comma separated, UTF-8, with
+        a header line, times in UTC with milliseconds.
+      responses:
+        "200":
+          description: The CSV.
+          content:
+            text/csv:
+              schema:
+                type: string
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+
+  /load-runs/{runId}/events:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    post:
+      tags: [Load runs]
+      operationId: addLoadRunEvent
+      summary: Note a phase of the migration procedure at the current time.
+      description: |
+        The procedure that migrates the database calls this at every phase, so that the measurements can
+        be cut into phases afterwards. It is how `ereignisse.csv` of the thesis comes about.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunEventCreate"
+      responses:
+        "201":
+          description: The event.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunEvent"
+        "400":
+          $ref: "common.yaml#/components/responses/BadRequest"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+    get:
+      tags: [Load runs]
+      operationId: listLoadRunEvents
+      summary: The events of a run, oldest first.
+      responses:
+        "200":
+          description: The events.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RunEvent"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+
+  /load-runs/{runId}/events.csv:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    get:
+      tags: [Load runs]
+      operationId: getLoadRunEvents
+      summary: The events of the run as `ereignisse.csv` of the thesis (`zeit_utc`, `ereignis`, `details`).
+      responses:
+        "200":
+          description: The CSV.
+          content:
+            text/csv:
+              schema:
+                type: string
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+
+  /load-runs/{runId}/verifications:
+    parameters:
+      - $ref: "#/components/parameters/RunId"
+    post:
+      tags: [Load runs]
+      operationId: verifyAcknowledgedWrites
+      summary: Check that every write that the service acknowledged is in a database exactly once.
+      description: |
+        Looks up every acknowledged write of the run (by the id and the `clientRef` that the load
+        generator chose) in the database, and reports the ones that are missing, the ones that are
+        there more than once, and the ones whose content differs. Writes that were refused or failed are
+        not expected; a write that timed out is reported separately, it may or may not have happened.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationRequest"
+      responses:
+        "200":
+          description: The result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Verification"
+        "400":
+          $ref: "common.yaml#/components/responses/BadRequest"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+
+  /consistency-checks:
+    post:
+      tags: [Consistency]
+      operationId: startConsistencyCheck
+      summary: Compare two databases table by table.
+      description: |
+        Counts the rows, computes a checksum over all rows (in chunks of the primary key, so that it
+        works for large tables), compares the primary keys, counts the violations of foreign keys in the
+        second database and checks that its sequences are not behind the highest key. The result is
+        `konsistenz.csv` of the thesis. It is only meaningful when nothing writes to the databases,
+        or when the check is run after the switch-over. Each database is read in one snapshot
+        (repeatable read). After a migration without a write freeze the target holds rows that the
+        application wrote after the switch: `excludeTargetWrites` leaves them out. `targetSnapshot`
+        reads the target in a snapshot exported by the migration procedure instead of a new one, so that
+        the check sees the target exactly as it was at the end of the migration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsistencyCheckRequest"
+      responses:
+        "202":
+          description: The check was started.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsistencyCheck"
+        "400":
+          $ref: "common.yaml#/components/responses/BadRequest"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+    get:
+      tags: [Consistency]
+      operationId: listConsistencyChecks
+      summary: The checks since the service started, newest first.
+      responses:
+        "200":
+          description: The checks.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConsistencyCheck"
+
+  /consistency-checks/{checkId}:
+    parameters:
+      - name: checkId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Consistency]
+      operationId: getConsistencyCheck
+      summary: State and result of a check.
+      responses:
+        "200":
+          description: The check.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsistencyCheck"
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+
+  /consistency-checks/{checkId}/konsistenz.csv:
+    parameters:
+      - name: checkId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Consistency]
+      operationId: getConsistencyCheckCsv
+      summary: The result as `konsistenz.csv` of the thesis.
+      description: |
+        Columns: `tabelle`, `zeilen_quelle`, `zeilen_ziel`, `pruefsumme_quelle`, `pruefsumme_ziel`,
+        `fehlende_schluessel`, `zusaetzliche_schluessel`, `fk_verletzungen`, `sequenz_ok` (`ja`/`nein`),
+        `ergebnis` (`ok`/`abweichung`). One row per table.
+      responses:
+        "200":
+          description: The CSV.
+          content:
+            text/csv:
+              schema:
+                type: string
+        "404":
+          $ref: "common.yaml#/components/responses/NotFound"
+
+components:
+  parameters:
+    Alias:
+      name: alias
+      in: path
+      required: true
+      description: The name of a database in the configuration of the service, for example `source` or `target`.
+      schema:
+        $ref: "#/components/schemas/DatabaseAlias"
+    RunId:
+      name: runId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    DatabaseAlias:
+      type: string
+      pattern: "^[a-z][a-z0-9-]{0,30}$"
+      example: source
+
+    DatabaseStats:
+      type: object
+      required: [alias, sizeBytes, tables, sequences]
+      properties:
+        alias:
+          $ref: "#/components/schemas/DatabaseAlias"
+        sizeBytes:
+          type: integer
+          format: int64
+          description: Size of the database.
+        tables:
+          type: array
+          items:
+            $ref: "#/components/schemas/TableStats"
+        sequences:
+          type: array
+          items:
+            $ref: "#/components/schemas/SequenceStats"
+    TableStats:
+      type: object
+      required: [name, rows, exact, totalBytes]
+      properties:
+        name:
+          type: string
+        rows:
+          type: integer
+          format: int64
+        exact:
+          type: boolean
+          description: Whether `rows` was counted or estimated.
+        totalBytes:
+          type: integer
+          format: int64
+          description: Table, indexes and TOAST.
+    SequenceStats:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        lastValue:
+          type: integer
+          format: int64
+          description: Absent if the sequence was never used.
+
+    Range:
+      type: object
+      required: [min, max]
+      properties:
+        min:
+          type: integer
+          format: int64
+        max:
+          type: integer
+          format: int64
+    SeedProfile:
+      type: object
+      description: |
+        What the generated data looks like. Messages are spread over the users with a Zipf distribution,
+        a few very large mailboxes and many small ones, like in real life.
+      required: [users, meanMessagesPerUser]
+      properties:
+        users:
+          type: integer
+          format: int32
+          minimum: 1
+        meanMessagesPerUser:
+          type: number
+          minimum: 0
+        skew:
+          type: number
+          description: Exponent of the Zipf distribution of the messages over the users. 0 is uniform.
+          default: 0.8
+        bodyBytes:
+          allOf:
+            - $ref: "#/components/schemas/Range"
+          description: Size of the text of a message, between min and max (skewed towards min).
+        recipientsPerMessage:
+          type: number
+          description: Mean number of recipients.
+          default: 2.5
+        attachmentShare:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Share of the messages with an attachment.
+          default: 0.1
+        attachmentBytes:
+          allOf:
+            - $ref: "#/components/schemas/Range"
+          description: Size of an attachment, between min and max.
+        replyShare:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Share of the messages that answer another one (the foreign key to the same table).
+          default: 0.3
+        labelsPerUser:
+          type: integer
+          format: int32
+          default: 5
+    SeedRequest:
+      type: object
+      required: [database, profile]
+      properties:
+        database:
+          $ref: "#/components/schemas/DatabaseAlias"
+        profile:
+          $ref: "#/components/schemas/SeedProfile"
+        seed:
+          type: integer
+          format: int64
+          description: Seed of the random numbers. The same seed and profile give the same data.
+          default: 1
+        stopAtSizeBytes:
+          type: integer
+          format: int64
+          description: Stop when the database has this size, even if the profile is not finished.
+    SeedRun:
+      type: object
+      required: [id, database, status, request]
+      properties:
+        id:
+          type: string
+          format: uuid
+        database:
+          $ref: "#/components/schemas/DatabaseAlias"
+        status:
+          type: string
+          enum: [queued, running, completed, failed, cancelled]
+        request:
+          $ref: "#/components/schemas/SeedRequest"
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+        rowsWritten:
+          type: object
+          description: Rows per table written so far.
+          additionalProperties:
+            type: integer
+            format: int64
+        bytesWritten:
+          type: integer
+          format: int64
+        error:
+          type: string
+
+    ResetRequest:
+      type: object
+      required: [database, confirm]
+      properties:
+        database:
+          $ref: "#/components/schemas/DatabaseAlias"
+        confirm:
+          type: string
+          description: "`RESET <alias>`, with the alias of `database`."
+          example: RESET target
+    ResetResult:
+      type: object
+      required: [database, tables, durationMs]
+      properties:
+        database:
+          $ref: "#/components/schemas/DatabaseAlias"
+        tables:
+          type: array
+          items:
+            type: string
+        durationMs:
+          type: integer
+          format: int64
+
+    OperationMix:
+      type: object
+      description: |
+        Relative weights of the operations (`operationId` of the mailbox API); an operation without a
+        weight is not called. The share of writes is the weight of `createMessage`, `updateMessage` and
+        `deleteMessage` in the sum.
+      additionalProperties:
+        type: number
+        minimum: 0
+      example:
+        listMessages: 40
+        getMessage: 25
+        searchMessages: 5
+        listFolders: 5
+        createMessage: 15
+        updateMessage: 8
+        deleteMessage: 2
+    UserSelection:
+      type: object
+      properties:
+        distribution:
+          type: string
+          enum: [uniform, zipf]
+          default: zipf
+          description: Some users are much more active than others.
+        zipfExponent:
+          type: number
+          default: 0.8
+        sampleSize:
+          type: integer
+          format: int32
+          default: 1000
+          description: The load generator picks from this many users (the lowest ids that exist).
+    LoadScenario:
+      type: object
+      required: [arrivalRatePerSecond, duration]
+      properties:
+        arrivalRatePerSecond:
+          type: number
+          minimum: 0.1
+          description: Requests started per second.
+        duration:
+          type: string
+          format: duration
+          description: Length of the run (ISO 8601), without the warm-up.
+          example: PT30M
+        warmup:
+          type: string
+          format: duration
+          default: PT30S
+          description: Ramps up before the run. The requests are recorded, the phase is marked.
+        mix:
+          $ref: "#/components/schemas/OperationMix"
+        users:
+          $ref: "#/components/schemas/UserSelection"
+        requestTimeoutMs:
+          type: integer
+          format: int32
+          default: 5000
+          description: A request that takes longer counts as failed (`timeout`).
+        maxInFlight:
+          type: integer
+          format: int32
+          default: 500
+          description: Safety limit of the requests under way. A request that has to wait because of it counts as failed (`limit`).
+        seed:
+          type: integer
+          format: int64
+          default: 1
+    LoadRunRequest:
+      type: object
+      required: [baseUrl, scenario]
+      properties:
+        baseUrl:
+          type: string
+          format: uri
+          description: Address of the mailbox service, including `/api/v1`. It can be an address that moves with the switch-over.
+        scenario:
+          $ref: "#/components/schemas/LoadScenario"
+        description:
+          type: string
+          description: Free text, for the metadata of the run.
+    Percentiles:
+      type: object
+      properties:
+        p50:
+          type: number
+        p95:
+          type: number
+        p99:
+          type: number
+        max:
+          type: number
+    PartSummary:
+      type: object
+      properties:
+        requests:
+          type: integer
+          format: int64
+        failed:
+          type: integer
+          format: int64
+        latencyMs:
+          $ref: "#/components/schemas/Percentiles"
+    LoadSummary:
+      type: object
+      properties:
+        requests:
+          type: integer
+          format: int64
+        failed:
+          type: integer
+          format: int64
+        reads:
+          $ref: "#/components/schemas/PartSummary"
+        writes:
+          $ref: "#/components/schemas/PartSummary"
+        errorsByCode:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+        requestsByDatabase:
+          type: object
+          description: Requests per value of `X-Database`.
+          additionalProperties:
+            type: integer
+            format: int64
+    LoadRun:
+      type: object
+      required: [id, status, request]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, warming-up, running, stopping, completed, failed, stopped]
+        request:
+          $ref: "#/components/schemas/LoadRunRequest"
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+        summary:
+          $ref: "#/components/schemas/LoadSummary"
+        error:
+          type: string
+
+    RunEventName:
+      type: string
+      description: >-
+        The phases of a migration run, as in `ereignisse.csv` of the thesis. `trigger_entfernt` is the end of the cutover without a
+        write freeze (iteration 3b): the snapshot of the target is exported and the triggers that recorded the writes of the application
+        on the target are dropped.
+      enum:
+        - lauf_start
+        - anfangskopie_start
+        - anfangskopie_ende
+        - schreibstopp
+        - lag_null
+        - umschalten_start
+        - umschalten_ende
+        - trigger_entfernt
+        - lauf_ende
+        - abbruch
+    RunEventCreate:
+      type: object
+      required: [event]
+      properties:
+        event:
+          $ref: "#/components/schemas/RunEventName"
+        details:
+          type: string
+    RunEvent:
+      type: object
+      required: [time, event]
+      properties:
+        time:
+          type: string
+          format: date-time
+        event:
+          $ref: "#/components/schemas/RunEventName"
+        details:
+          type: string
+
+    VerificationRequest:
+      type: object
+      required: [database]
+      properties:
+        database:
+          $ref: "#/components/schemas/DatabaseAlias"
+    Verification:
+      type: object
+      required: [acknowledgedWrites, found, missing, duplicated, different, unknown]
+      properties:
+        acknowledgedWrites:
+          type: integer
+          format: int64
+          description: Writes that were answered with success.
+        found:
+          type: integer
+          format: int64
+          description: The ones that are in the database exactly once, with the same content.
+        missing:
+          type: integer
+          format: int64
+        duplicated:
+          type: integer
+          format: int64
+          description: Found more than once (same `clientRef`).
+        different:
+          type: integer
+          format: int64
+          description: Found, but with other content.
+        unknown:
+          type: integer
+          format: int64
+          description: Writes that timed out. They may or may not have happened; of these, the ones found.
+        examples:
+          type: array
+          description: Up to 20 of the missing, duplicated and different ones.
+          items:
+            type: object
+            required: [id, problem]
+            properties:
+              id:
+                type: integer
+                format: int64
+              clientRef:
+                type: string
+              problem:
+                type: string
+                enum: [missing, duplicated, different]
+
+    ConsistencyCheckRequest:
+      type: object
+      required: [sourceDatabase, targetDatabase]
+      properties:
+        sourceDatabase:
+          $ref: "#/components/schemas/DatabaseAlias"
+        targetDatabase:
+          $ref: "#/components/schemas/DatabaseAlias"
+        tables:
+          type: array
+          description: Only these tables. All tables of the schema if absent.
+          items:
+            type: string
+        chunkSize:
+          type: integer
+          format: int32
+          default: 100000
+          description: Rows per chunk of the checksum.
+        excludeTargetWrites:
+          type: boolean
+          default: false
+          description: >-
+            For a migration without a write freeze (iteration 3b): leave out the rows that the application has written on the target
+            after the switch, on both sides. Their keys are read from the table `migration.target_writes` of the target (the role of
+            the service needs USAGE on the schema and SELECT on the table) in the same snapshot as the rest of the check. The check
+            fails if the table cannot be read. The number of keys left out per table is `excludedKeys`.
+        targetSnapshot:
+          type: string
+          pattern: "^[0-9A-F]+-[0-9A-F]+-[0-9]+$"
+          example: 00000003-0000001B-1
+          description: >-
+            The id of a snapshot of the target, as returned by `pg_export_snapshot()` in a transaction of the migration procedure
+            (iteration 3b: exported at the end of the drain, before the triggers that fill `migration.target_writes` are dropped).
+            The target is read in that snapshot (`SET TRANSACTION SNAPSHOT`) instead of a new one, the keys of `excludeTargetWrites`
+            and the foreign key violations included, so that writes of the application after the export are not seen. The exporting
+            transaction has to stay open until the check has finished, and it has to be in the same database as `targetDatabase`.
+            The check fails if the snapshot cannot be imported. A new snapshot if absent.
+    TableConsistency:
+      type: object
+      required: [table, rowsSource, rowsTarget, result]
+      properties:
+        table:
+          type: string
+        rowsSource:
+          type: integer
+          format: int64
+        rowsTarget:
+          type: integer
+          format: int64
+        checksumSource:
+          type: string
+        checksumTarget:
+          type: string
+        missingKeys:
+          type: integer
+          format: int64
+          description: In the source, not in the target.
+        additionalKeys:
+          type: integer
+          format: int64
+          description: In the target, not in the source.
+        fkViolations:
+          type: integer
+          format: int64
+          description: Violations of foreign keys in the target.
+        sequenceOk:
+          type: boolean
+          description: The sequence of the table in the target is at or above the highest key. Absent for a table without a sequence.
+        excludedKeys:
+          type: integer
+          format: int64
+          description: Keys left out on both sides because the application wrote the row on the target (`excludeTargetWrites`). Absent if the option is off.
+        result:
+          type: string
+          enum: [ok, deviation]
+    ConsistencyCheck:
+      type: object
+      required: [id, status, request]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, running, completed, failed]
+        request:
+          $ref: "#/components/schemas/ConsistencyCheckRequest"
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+        result:
+          type: string
+          enum: [ok, deviation]
+          description: Of the whole check, `ok` if every table is `ok`.
+        tables:
+          type: array
+          items:
+            $ref: "#/components/schemas/TableConsistency"
+        error:
+          type: string

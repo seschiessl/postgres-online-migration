@@ -1,0 +1,19 @@
+# The proxy of the gateway (you, over the tailnet) and the web page (nginx forwards /api) may talk to the service.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: only-from-the-gateway
+  namespace: service-administration
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: app-administration
+      ports:
+        - port: 8080

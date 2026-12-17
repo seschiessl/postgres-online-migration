@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: service-administration
+  jackson:
+    default-property-inclusion: non_null
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+administration:
+  data-dir: ${ADMINISTRATION_DATA_DIR:./data}
+  seed-workers: ${ADMINISTRATION_SEED_WORKERS:4}
+  # The databases by alias; the connection behind an alias comes from the environment, for example
+  #   ADMINISTRATION_DATABASES_SOURCE_URL, ADMINISTRATION_DATABASES_SOURCE_USERNAME, ADMINISTRATION_DATABASES_SOURCE_PASSWORD
+  # In the cluster the URL has authenticationPluginClassName=com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin.

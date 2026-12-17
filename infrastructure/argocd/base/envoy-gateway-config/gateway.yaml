@@ -1,0 +1,23 @@
+# The one entry point of the cluster: HTTPS for every name under the domain, on the internal
+# load balancer. Applications attach HTTPRoutes to it, from any namespace.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: internal
+  namespace: envoy-gateway-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  gatewayClassName: envoy-internal
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.environment.invalid"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: wildcard-environment-tls
+      allowedRoutes:
+        namespaces:
+          from: All

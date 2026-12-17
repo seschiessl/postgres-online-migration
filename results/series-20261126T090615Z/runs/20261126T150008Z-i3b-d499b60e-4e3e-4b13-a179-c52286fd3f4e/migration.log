@@ -1,0 +1,144 @@
+15:04:18  checking the preconditions
+15:04:29  schema version 1 on both sides, target empty, run 20261126150418
+15:04:29  marker table and publication i3_20261126150418 on the source
+15:04:30  schema migration on the target
+15:05:13  Kafka Connect is up
+15:05:29  the consumer runs (run i3b-20261126150418, topics i3-20261126150418.*)
+15:05:29  event anfangskopie_start (i3b: source connector created, snapshot)
+15:05:34  source connector i3-source-20261126150418 runs
+15:05:34  waiting for the snapshot (the source keeps taking writes)
+15:05:46  start marker inserted
+15:05:46  probe of the lag started (one row per 1 s in migration.marker of the source)
+15:05:46  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 269870240 B
+15:05:58  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 448398304 B
+15:06:09  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 656966384 B
+15:06:21  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 843323032 B
+15:06:32  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 1065067680 B
+15:06:44  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 1273185440 B
+15:06:55  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 1485461680 B
+15:07:07  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 1706222752 B
+15:07:19  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 1897315568 B
+15:07:30  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 2111208264 B
+15:07:42  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 2291317376 B
+15:07:54  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 2504589920 B
+15:08:05  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 2733637040 B
+15:08:17  consumer SNAPSHOT, snapshot rows 7000, lag 0 ms, slot reserved, held back 3050054816 B
+15:08:28  consumer SNAPSHOT, snapshot rows 64466, lag 0 ms, slot reserved, held back 3389234504 B
+15:08:40  consumer SNAPSHOT, snapshot rows 70556, lag 0 ms, slot reserved, held back 3734083248 B
+15:08:52  consumer SNAPSHOT, snapshot rows 76814, lag 0 ms, slot reserved, held back 3830101672 B
+15:09:03  consumer SNAPSHOT, snapshot rows 82800, lag 0 ms, slot reserved, held back 3830300872 B
+15:09:15  consumer SNAPSHOT, snapshot rows 105589, lag 0 ms, slot reserved, held back 3830540704 B
+15:09:26  consumer SNAPSHOT, snapshot rows 158925, lag 0 ms, slot reserved, held back 3830795192 B
+15:09:38  consumer SNAPSHOT, snapshot rows 211137, lag 0 ms, slot reserved, held back 3831072640 B
+15:09:50  consumer SNAPSHOT, snapshot rows 252461, lag 0 ms, slot reserved, held back 3831383568 B
+15:10:01  consumer SNAPSHOT, snapshot rows 302272, lag 0 ms, slot reserved, held back 3831622576 B
+15:10:13  consumer SNAPSHOT, snapshot rows 340421, lag 0 ms, slot reserved, held back 3831833408 B
+15:10:24  consumer SNAPSHOT, snapshot rows 375387, lag 0 ms, slot reserved, held back 3832053568 B
+15:10:36  consumer SNAPSHOT, snapshot rows 416241, lag 0 ms, slot reserved, held back 3832285232 B
+15:10:48  consumer SNAPSHOT, snapshot rows 527119, lag 0 ms, slot reserved, held back 3832558032 B
+15:10:59  consumer SNAPSHOT, snapshot rows 674984, lag 0 ms, slot reserved, held back 3832811864 B
+15:11:10  consumer SNAPSHOT, snapshot rows 842905, lag 0 ms, slot reserved, held back 514632 B
+15:11:22  consumer SNAPSHOT, snapshot rows 982068, lag 0 ms, slot reserved, held back 145696 B
+15:11:33  consumer SNAPSHOT, snapshot rows 1162327, lag 0 ms, slot reserved, held back 395560 B
+15:11:45  consumer SNAPSHOT, snapshot rows 1330506, lag 0 ms, slot reserved, held back 625448 B
+15:11:57  consumer SNAPSHOT, snapshot rows 1412652, lag 0 ms, slot reserved, held back 211536 B
+15:12:08  consumer SNAPSHOT, snapshot rows 1444282, lag 0 ms, slot reserved, held back 134552 B
+15:12:19  consumer SNAPSHOT, snapshot rows 1445122, lag 0 ms, slot reserved, held back 383912 B
+15:12:31  consumer SNAPSHOT, snapshot rows 1446247, lag 0 ms, slot reserved, held back 338208 B
+15:12:42  consumer SNAPSHOT, snapshot rows 1446941, lag 0 ms, slot reserved, held back 284360 B
+15:12:54  consumer SNAPSHOT, snapshot rows 1447997, lag 0 ms, slot reserved, held back 194128 B
+15:13:06  consumer SNAPSHOT, snapshot rows 1449057, lag 0 ms, slot reserved, held back 414648 B
+15:13:17  consumer SNAPSHOT, snapshot rows 1449869, lag 0 ms, slot reserved, held back 321376 B
+15:13:29  consumer SNAPSHOT, snapshot rows 1451155, lag 0 ms, slot reserved, held back 204752 B
+15:13:40  consumer SNAPSHOT, snapshot rows 1451386, lag 0 ms, slot reserved, held back 421312 B
+15:13:51  consumer SNAPSHOT, snapshot rows 1452256, lag 0 ms, slot reserved, held back 87576 B
+15:14:03  consumer SNAPSHOT, snapshot rows 1453084, lag 0 ms, slot reserved, held back 275712 B
+15:14:14  consumer SNAPSHOT, snapshot rows 1454445, lag 0 ms, slot reserved, held back 239640 B
+15:14:26  consumer SNAPSHOT, snapshot rows 1455204, lag 0 ms, slot reserved, held back 164656 B
+15:14:37  consumer SNAPSHOT, snapshot rows 1456271, lag 0 ms, slot reserved, held back 411856 B
+15:14:49  consumer SNAPSHOT, snapshot rows 1456969, lag 0 ms, slot reserved, held back 625000 B
+15:15:01  consumer SNAPSHOT, snapshot rows 1458103, lag 0 ms, slot reserved, held back 235296 B
+15:15:12  consumer SNAPSHOT, snapshot rows 1458993, lag 0 ms, slot reserved, held back 169472 B
+15:15:23  consumer SNAPSHOT, snapshot rows 1460012, lag 0 ms, slot reserved, held back 396088 B
+15:15:35  consumer SNAPSHOT, snapshot rows 1460825, lag 0 ms, slot reserved, held back 1070912 B
+15:15:46  consumer SNAPSHOT, snapshot rows 1461875, lag 0 ms, slot reserved, held back 1632680 B
+15:15:58  consumer SNAPSHOT, snapshot rows 1462662, lag 0 ms, slot reserved, held back 1225040 B
+15:16:09  consumer SNAPSHOT, snapshot rows 1463821, lag 0 ms, slot reserved, held back 1640488 B
+15:16:21  consumer SNAPSHOT, snapshot rows 1464617, lag 0 ms, slot reserved, held back 687760 B
+15:16:33  consumer SNAPSHOT, snapshot rows 1465905, lag 0 ms, slot reserved, held back 1217992 B
+15:16:44  consumer SNAPSHOT, snapshot rows 1466741, lag 0 ms, slot reserved, held back 1049576 B
+15:16:57  consumer SNAPSHOT, snapshot rows 1467776, lag 0 ms, slot reserved, held back 815888 B
+15:17:08  consumer SNAPSHOT, snapshot rows 1468849, lag 0 ms, slot reserved, held back 1095784 B
+15:17:20  consumer SNAPSHOT, snapshot rows 1469586, lag 0 ms, slot reserved, held back 2830192 B
+15:17:31  consumer SNAPSHOT, snapshot rows 1470810, lag 0 ms, slot reserved, held back 306952 B
+15:17:42  consumer SNAPSHOT, snapshot rows 1471519, lag 0 ms, slot reserved, held back 292248 B
+15:17:54  consumer SNAPSHOT, snapshot rows 1472605, lag 0 ms, slot reserved, held back 118896 B
+15:18:05  consumer SNAPSHOT, snapshot rows 1473413, lag 0 ms, slot reserved, held back 455512 B
+15:18:17  consumer SNAPSHOT, snapshot rows 1474472, lag 0 ms, slot reserved, held back 718728 B
+15:18:28  consumer SNAPSHOT, snapshot rows 1475180, lag 0 ms, slot reserved, held back 181656 B
+15:18:40  consumer SNAPSHOT, snapshot rows 1475758, lag 0 ms, slot reserved, held back 444760 B
+15:18:51  consumer STREAM, snapshot rows 1476203, lag 0 ms, slot reserved, held back 6014288 B
+15:19:03  consumer STREAM, snapshot rows 1476203, lag 788579 ms, slot reserved, held back 323064 B
+15:19:14  consumer STREAM, snapshot rows 1476203, lag 788579 ms, slot reserved, held back 172920 B
+15:19:26  consumer STREAM, snapshot rows 1476203, lag 788579 ms, slot reserved, held back 452024 B
+15:19:38  consumer STREAM, snapshot rows 1476203, lag 501496 ms, slot reserved, held back 300776 B
+15:19:50  consumer STREAM, snapshot rows 1476203, lag 501496 ms, slot reserved, held back 300704 B
+15:20:01  consumer STREAM, snapshot rows 1476203, lag 501496 ms, slot reserved, held back 582096 B
+15:20:13  consumer STREAM, snapshot rows 1476203, lag 43480 ms, slot reserved, held back 103008 B
+15:20:24  consumer STREAM, snapshot rows 1476203, lag 0 ms, slot reserved, held back 375240 B
+15:20:36  consumer STREAM, snapshot rows 1476203, lag 0 ms, slot reserved, held back 282416 B
+15:20:36  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 907 s)
+15:20:38  note k4_fk_verletzungen_mitte (0)
+15:20:38  K4 in the middle of the stream: 0 foreign key violations on the target (2 s)
+15:20:38  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+15:22:42  preparing the flip: the sequences of the target 1000000 ahead of the source, triggers for the rows of the application
+15:22:43  triggers on the tables of the target: 8
+15:22:43  the consumer applies late transactions of the source as TARGET_LEADS
+15:22:44  note lag_beim_umschalten_ms (0)
+15:22:44  probe of the lag stopped
+15:22:44  event umschalten_start (router to the target, the source is written until it is frozen)
+15:22:47  router now: target
+15:22:47  event umschalten_ende (answers carry X-Database: target)
+15:22:47  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+15:22:48  event schreibstopp (i3b: the source refuses writes, 3 s after the flip)
+15:22:50  end marker inserted 3 s after the freeze
+15:22:52  event lag_null (i3b: the consumer has applied the end marker, 5 s after the freeze of the source)
+15:22:52  the target has led for 8 s
+15:22:52  snapshot 00000008-0000A351-1 of the target exported, the session stays open until the checks are done
+15:22:53  event trigger_entfernt (i3b: snapshot exported, triggers dropped in 1 attempt(s) and 165 ms in the database, 1 s after the end marker)
+15:22:53  note trigger_entfernt_s (1)
+15:22:53  note trigger_drop_ms (165)
+15:22:53  note trigger_drop_versuche (1)
+15:22:53  arrivals of the probe: 1095 rows in verzoegerung.csv
+15:22:53  note uebersprungen_vor_start (0)
+15:22:54  note k4_fk_verletzungen_ende (0)
+15:22:54  foreign key violations on the target at the end: 0
+15:22:54  note konflikte_uebersprungen (0)
+15:22:54  note konflikte_verletzt (0)
+15:22:54  note target_writes_zeilen (69)
+15:23:03  note zaehler_abweichungen_quelle (0)
+15:23:03  note zaehler_abweichungen_ziel (0)
+15:23:04  note zeilen_quelle (app_user=7000,attachment=35047,folder=49000,label=35000,mailbox=7000,message=353611,message_label=115296,message_recipient=882528)
+15:23:05  note zeilen_ziel (app_user=7000,attachment=35047,folder=49000,label=35000,mailbox=7000,message=353624,message_label=115296,message_recipient=882552)
+15:23:05  counters off: source 0, target 0 mailboxes; the target has rows that the source does not have (written there after the flip)
+15:23:05  waiting for the end of the load before the checks
+15:25:13  consistency check 9767ffce-d92c-45d7-b3e8-d99cc473a28a in snapshot 00000008-0000A351-1
+15:42:20  note konsistenz_ergebnis (ok)
+15:42:20  note konsistenz_s (1027)
+15:42:20  consistency check: ok (1027 s)
+15:42:21  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+15:42:22  the consumer stopped
+15:42:31  topic __debezium-heartbeat.i3-20261126150418 deleted
+15:42:32  topic i3-20261126150418.migration.marker deleted
+15:42:32  topic i3-20261126150418.notifications deleted
+15:42:33  topic i3-20261126150418.public.app_user deleted
+15:42:33  topic i3-20261126150418.public.attachment deleted
+15:42:33  topic i3-20261126150418.public.folder deleted
+15:42:34  topic i3-20261126150418.public.label deleted
+15:42:34  topic i3-20261126150418.public.mailbox deleted
+15:42:34  topic i3-20261126150418.public.message deleted
+15:42:34  topic i3-20261126150418.public.message_label deleted
+15:42:34  topic i3-20261126150418.public.message_recipient deleted
+15:42:34  topic i3-20261126150418.transaction deleted
+15:42:35  Kafka Connect stopped
+15:42:36  slots left on the source: 0

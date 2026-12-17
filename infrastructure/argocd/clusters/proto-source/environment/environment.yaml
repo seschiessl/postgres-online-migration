@@ -1,0 +1,29 @@
+# What is different in PROTO SOURCE: the values that base/environment puts into the manifests of base/. Not deployed (local-config).
+# Where each value comes from: tf-az-proto-source (outputs, mailbox-identities.tf, dns.tf, postgresql.tf).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: environment
+  annotations:
+    config.kubernetes.io/local-config: "true"
+data:
+  cluster: proto-source
+  role: source                  # X-Database of the answers of the mailbox service
+  databaseUrl: "jdbc:postgresql://psql-proto-source-00000002.postgres.database.azure.com:5432/mailbox?sslmode=require&authenticationPluginClassName=com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin"
+  mailboxIdentityName: id-mailbox-proto-source-gerwestce-001
+  mailboxIdentityClientId: 00000014-0000-4000-8000-000000000014
+  administrationIdentityName: id-administration-proto-source-gerwestce-001
+  administrationIdentityClientId: 00000011-0000-4000-8000-000000000011
+  mailboxHost: mailbox.proto-source.seschiessl.de
+  administrationHost: administration.proto-source.seschiessl.de
+  mailHost: mail.proto-source.seschiessl.de
+  argocdHost: argocd.proto-source.seschiessl.de
+  appAdministrationHost: admin.proto-source.seschiessl.de
+  gatewayIp: 10.10.1.250
+  wildcardName: wildcard-proto-source
+  wildcardSecretName: wildcard-proto-source-tls
+  wildcardHostname: "*.proto-source.seschiessl.de"
+  dnsZone: proto-source.seschiessl.de
+  resourceGroup: rg-proto-source-gerwestce
+  subscriptionId: 00000002-0000-4000-8000-000000000002
+  certManagerClientId: 00000008-0000-4000-8000-000000000008

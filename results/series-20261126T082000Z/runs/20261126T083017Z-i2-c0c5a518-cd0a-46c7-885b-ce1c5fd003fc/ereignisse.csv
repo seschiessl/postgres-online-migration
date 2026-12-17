@@ -1,0 +1,6 @@
+zeit_utc,ereignis,details
+2026-11-26T08:32:21.135Z,lauf_start,"i2"
+2026-11-26T08:35:21.393Z,anfangskopie_start,"i2: source connector and JDBC sink created, snapshot"
+2026-11-26T08:38:15.850Z,anfangskopie_ende,"snapshot and sink: 174 s"
+2026-11-26T08:40:15.542Z,abbruch,"i2: aborted on request at after_hold (ABORT_AT), the source stays leading"
+2026-11-26T08:42:16.533Z,lauf_ende,"i2"

@@ -1,0 +1,101 @@
+# The stable address of the migration experiments: the load generator and the clients call this router, and the router
+# forwards to the mailbox service of the environment that is active. The switch-over of a migration is to change that
+# (see the README): active-source.conf and active-target.conf are the two states; the pod starts in the first, and a
+# switch copies the other to /tmp/active.conf and reloads nginx (a second; requests under way finish on the old
+# workers).
+#
+#   source: the mailbox service of this cluster, inside the cluster (http).
+#   target: the gateway of PROTO TARGET (https, its fixed address in the peered network), which routes by the host name
+#           of the mailbox service there. The certificate is the wildcard one of that environment, so the name that the
+#           gateway has to present is set explicitly: the address is called, the name is checked.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: migration-router
+  namespace: migration-router
+data:
+  nginx.conf: |
+    worker_processes 1;
+    pid /tmp/nginx.pid;
+    error_log /dev/stderr warn;
+
+    events {
+        worker_connections 1024;
+    }
+
+    http {
+        include /etc/nginx/mime.types;
+        default_type application/octet-stream;
+        server_tokens off;
+
+        # Which backend answered, and how long it took: what the request log of the load run cannot show.
+        log_format router '$remote_addr "$request" $status $body_bytes_sent active=$active upstream=$upstream_addr '
+                          'upstream_time=$upstream_response_time request_time=$request_time';
+        access_log /dev/stdout router;
+
+        client_body_temp_path /tmp/client_temp;
+        proxy_temp_path       /tmp/proxy_temp;
+        fastcgi_temp_path     /tmp/fastcgi_temp;
+        uwsgi_temp_path       /tmp/uwsgi_temp;
+        scgi_temp_path        /tmp/scgi_temp;
+
+        # Connections to the backends are kept open, so that the request through the router does not pay for a new
+        # connection (and, to the target, for a TLS handshake) every time.
+        upstream source_up {
+            server service-mailbox.service-mailbox.svc.cluster.local:80;
+            keepalive 32;
+        }
+        upstream target_up {
+            server 10.20.1.250:443;
+            keepalive 32;
+        }
+
+        server {
+            listen 8080;
+
+            # Sets $active, $backend and $backend_host: the state of the router.
+            include /tmp/active.conf;
+
+            location = /healthz {
+                access_log off;
+                default_type text/plain;
+                return 200 "ok\n";
+            }
+
+            # Which backend is active: source or target.
+            location = /router/active {
+                default_type text/plain;
+                add_header Cache-Control "no-store";
+                return 200 "$active\n";
+            }
+
+            location /api/ {
+                proxy_pass $backend$request_uri;
+                proxy_http_version 1.1;
+                proxy_set_header Connection "";
+                proxy_set_header Host $backend_host;
+                proxy_set_header X-Forwarded-For $remote_addr;
+                proxy_connect_timeout 5s;
+                proxy_read_timeout 60s;
+                # Only used for https (the target): the name of the certificate, which is checked.
+                proxy_ssl_server_name on;
+                proxy_ssl_name mailbox.proto-target.seschiessl.de;
+                proxy_ssl_protocols TLSv1.2 TLSv1.3;
+                proxy_ssl_verify on;
+                # The chain of the gateway is the certificate, the intermediate (YR2), the root (YR) cross-signed by ISRG
+                # Root X1, which is the one that is trusted: three levels above the certificate. The default depth
+                # of nginx is 1, which fails with 'unable to get local issuer certificate'.
+                proxy_ssl_verify_depth 5;
+                proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+                add_header X-Router-Backend $active always;
+            }
+        }
+    }
+  active-source.conf: |
+    set $active source;
+    set $backend http://source_up;
+    set $backend_host service-mailbox.service-mailbox.svc.cluster.local;
+  active-target.conf: |
+    set $active target;
+    set $backend https://target_up;
+    set $backend_host mailbox.proto-target.seschiessl.de;

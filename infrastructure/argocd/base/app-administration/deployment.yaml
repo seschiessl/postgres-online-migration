@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-administration
+  namespace: app-administration
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app-administration
+  template:
+    metadata:
+      labels:
+        app: app-administration
+    spec:
+      # No identity, no token of the API server: the page only talks to the administration service.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          # Built from the repository app-administration (GitHub Actions) and pushed as app-administration:main on every merge.
+          # Pinned by digest: Renovate proposes the new digest of the tag as a pull request.
+          image: crshared0000000b.azurecr.io/app-administration:main@sha256:95e3279363a00f309c25d65d91792535028afcd974bce8b84a23e72f5fd5ce28
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          # nginx writes its pid file and temporary files to /tmp.
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+      volumes:
+        - name: tmp
+          emptyDir: {}

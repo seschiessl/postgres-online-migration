@@ -1,0 +1,11 @@
+# Lists the manifests of this directory (the check .github/workflows/kustomize.yml fails when one is missing).
+# The values that differ between the environments are placeholders here (environment, *.invalid, 192.0.2.1, the
+# zero GUID): the component ../environment replaces them from clusters/<environment>/environment/environment.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - httproute.yaml
+  - namespace.yaml
+  - networkpolicy.yaml
+  - service.yaml

@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: service-migration-consumer
+  datasource:
+    # The target. With the Entra token plugin the pod signs in with its workload identity (like service-mailbox):
+    #   jdbc:postgresql://<server>:5432/mailbox?sslmode=require&authenticationPluginClassName=com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin
+    url: ${TARGET_DB_URL:jdbc:postgresql://localhost:5432/mailbox}
+    username: ${TARGET_DB_USER:postgres}
+    password: ${TARGET_DB_PASSWORD:}
+    hikari:
+      # Below the validity of an Entra token (at least an hour), so that no connection outlives its token.
+      max-lifetime: 1800000
+      maximum-pool-size: ${TARGET_DB_POOL:8}
+
+consumer:
+  # The run (key of the position in migration.apply_state) and the topic.prefix of the Debezium connector of that run.
+  run: ${CONSUMER_RUN:local}
+  topic-prefix: ${CONSUMER_TOPIC_PREFIX:i3-local}
+  kafka:
+    bootstrap.servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+    security.protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+    sasl.mechanism: ${KAFKA_SASL_MECHANISM:PLAIN}
+    sasl.jaas.config: ${KAFKA_SASL_JAAS_CONFIG:}
+    client.dns.lookup: use_all_dns_ips
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

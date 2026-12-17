@@ -1,0 +1,9 @@
+zeit_utc,ereignis,details
+2026-11-26T06:09:47.863Z,lauf_start,"i3a"
+2026-11-26T06:12:57.926Z,anfangskopie_start,"i3a: source connector created, snapshot"
+2026-11-26T06:15:06.257Z,anfangskopie_ende,"snapshot, start marker and a lag of 0 ms: 129 s"
+2026-11-26T06:17:10.587Z,schreibstopp,"i3a: writes refused until the router points to the target"
+2026-11-26T06:17:14.716Z,lag_null,"i3a: the consumer has applied the end marker, 4 s after the freeze"
+2026-11-26T06:17:15.514Z,umschalten_start,"router to the target"
+2026-11-26T06:17:18.912Z,umschalten_ende,"answers carry X-Database: target"
+2026-11-26T06:19:20.671Z,lauf_ende,"i3a"

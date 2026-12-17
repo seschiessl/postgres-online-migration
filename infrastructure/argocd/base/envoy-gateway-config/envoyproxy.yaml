@@ -1,0 +1,23 @@
+# How Envoy Gateway builds a proxy. The load balancer in front of it is internal: the
+# address comes from snet-aks and is reachable through the tailnet, not from the internet.
+# The address is fixed, the wildcard record of the private DNS zone points to it
+# (tf-az-proto-<environment>, output gateway_ip).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: internal
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        annotations:
+          service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+          service.beta.kubernetes.io/azure-load-balancer-ipv4: 192.0.2.1
+      envoyDeployment:
+        container:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi

@@ -1,0 +1,67 @@
+06:11:53  the token from az is valid for 1492 s
+06:11:53  checking the preconditions
+06:12:02  schema version 1 on both sides, target empty, run 20261126061153
+06:12:03  marker table and publication i3_20261126061153 on the source
+06:12:03  schema migration on the target
+06:12:42  Kafka Connect is up
+06:12:57  the consumer runs (run i3a-20261126061153, topics i3-20261126061153.*)
+06:12:57  event anfangskopie_start (i3a: source connector created, snapshot)
+06:12:59  source connector i3-source-20261126061153 runs
+06:12:59  waiting for the snapshot (the source keeps taking writes)
+06:13:11  start marker inserted
+06:13:11  probe of the lag started (one row per 1 s in migration.marker of the source)
+06:13:11  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 249712 B
+06:13:23  consumer SNAPSHOT, snapshot rows 5797, lag 0 ms, slot reserved, held back 458976 B
+06:13:34  consumer SNAPSHOT, snapshot rows 44401, lag 0 ms, slot reserved, held back 638120 B
+06:13:46  consumer SNAPSHOT, snapshot rows 183493, lag 0 ms, slot reserved, held back 731528 B
+06:13:57  consumer SNAPSHOT, snapshot rows 209234, lag 0 ms, slot reserved, held back 161824 B
+06:14:09  consumer SNAPSHOT, snapshot rows 210089, lag 0 ms, slot reserved, held back 380008 B
+06:14:20  consumer SNAPSHOT, snapshot rows 211360, lag 0 ms, slot reserved, held back 40176 B
+06:14:31  consumer SNAPSHOT, snapshot rows 212023, lag 0 ms, slot reserved, held back 287032 B
+06:14:43  consumer STREAM, snapshot rows 212815, lag 0 ms, slot reserved, held back 550840 B
+06:14:54  consumer STREAM, snapshot rows 212815, lag 0 ms, slot reserved, held back 955768 B
+06:15:06  consumer STREAM, snapshot rows 212815, lag 0 ms, slot reserved, held back 1381624 B
+06:15:06  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 129 s)
+06:15:06  note k4_fk_verletzungen_mitte (0)
+06:15:06  K4 in the middle of the stream: 0 foreign key violations on the target (0 s)
+06:15:06  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+06:17:10  the token from az is valid for 1175 s
+06:17:10  probe of the lag stopped
+06:17:10  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+06:17:10  event schreibstopp (i3a: writes refused until the router points to the target)
+06:17:13  end marker inserted 3 s after the freeze
+06:17:14  event lag_null (i3a: the consumer has applied the end marker, 4 s after the freeze)
+06:17:14  copying the values of the sequences
+06:17:15  counting the rows on both sides
+06:17:15  counting took 0 s
+06:17:15  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51474,message_label=16529,message_recipient=127774
+06:17:15  snapshot 0000000E-000009EF-1 of the target exported
+06:17:15  event umschalten_start (router to the target)
+06:17:18  router now: target
+06:17:18  event umschalten_ende (answers carry X-Database: target)
+06:17:18  downtime of the writes: 8 s (from the write freeze to the router switch)
+06:17:19  arrivals of the probe: 266 rows in verzoegerung.csv
+06:17:19  note uebersprungen_vor_start (0)
+06:17:19  note k4_fk_verletzungen_ende (0)
+06:17:19  foreign key violations on the target at the end: 0
+06:17:19  waiting for the end of the load before the checks
+06:19:21  consistency check 9a8c30ef-f822-4cd4-80cc-5a7ddcb7c972 in snapshot 0000000E-000009EF-1
+06:20:28  note konsistenz_ergebnis (ok)
+06:20:28  note konsistenz_s (67)
+06:20:28  consistency check: ok (67 s)
+06:20:28  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+06:20:30  the consumer stopped
+06:20:39  topic __debezium-heartbeat.i3-20261126061153 deleted
+06:20:39  topic i3-20261126061153.migration.marker deleted
+06:20:39  topic i3-20261126061153.notifications deleted
+06:20:40  topic i3-20261126061153.public.app_user deleted
+06:20:40  topic i3-20261126061153.public.attachment deleted
+06:20:40  topic i3-20261126061153.public.folder deleted
+06:20:41  topic i3-20261126061153.public.label deleted
+06:20:41  topic i3-20261126061153.public.mailbox deleted
+06:20:41  topic i3-20261126061153.public.message deleted
+06:20:41  topic i3-20261126061153.public.message_label deleted
+06:20:41  topic i3-20261126061153.public.message_recipient deleted
+06:20:42  topic i3-20261126061153.transaction deleted
+06:20:42  Kafka Connect stopped
+06:20:43  slots left on the source: 0

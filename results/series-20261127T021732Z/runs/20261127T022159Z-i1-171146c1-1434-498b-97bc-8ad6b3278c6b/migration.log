@@ -1,0 +1,69 @@
+02:26:08  the token from az is valid for 706 s
+02:26:08  checking the preconditions
+02:26:14  schema version 1 on both sides, target empty, no replication objects, owner of the tables "id-mailbox-proto-source-gerwestce-001"
+02:26:14  publication i1_pub on the source (with migration.marker for the probe)
+02:26:14  event anfangskopie_start (create subscription, copy_data)
+psql:<stdin>:1: NOTICE:  created replication slot "i1_sub" on publisher
+02:26:15  subscription i1_sub on the target
+02:26:15  probe of the lag started (one row per 1 s in migration.marker of the source)
+02:26:15  waiting for the copy of the tables (the source keeps taking writes)
+02:26:26  tables ready 6/9, slot reserved, lag 4214472 B, held back 142780664 B
+02:26:36  tables ready 7/9, slot reserved, lag 4704296 B, held back 148477544 B
+02:26:47  tables ready 7/9, slot reserved, lag 1669704 B, held back 103371736 B
+02:26:58  tables ready 7/9, slot reserved, lag 0 B, held back 41500008 B
+02:27:09  tables ready 7/9, slot reserved, lag 2114984 B, held back 233370096 B
+02:27:19  tables ready 7/9, slot reserved, lag 354744 B, held back 133363360 B
+02:27:30  tables ready 7/9, slot reserved, lag 34047640 B, held back 59861592 B
+02:27:41  tables ready 8/9, slot reserved, lag 15025432 B, held back 232928896 B
+02:27:52  tables ready 8/9, slot reserved, lag 15168 B, held back 130267240 B
+02:28:02  tables ready 8/9, slot reserved, lag 0 B, held back 166472 B
+02:28:13  tables ready 8/9, slot reserved, lag 22376 B, held back 52208 B
+02:28:24  tables ready 8/9, slot reserved, lag 7296 B, held back 283872 B
+02:28:34  tables ready 8/9, slot reserved, lag 36064 B, held back 188056 B
+02:28:45  tables ready 8/9, slot reserved, lag 19464 B, held back 66176 B
+02:28:55  tables ready 8/9, slot reserved, lag 26056 B, held back 247864 B
+02:29:06  tables ready 8/9, slot reserved, lag 8904 B, held back 246240 B
+02:29:17  tables ready 8/9, slot reserved, lag 15768 B, held back 84088 B
+02:29:27  tables ready 8/9, slot reserved, lag 33240 B, held back 33240 B
+02:29:38  tables ready 8/9, slot reserved, lag 9992 B, held back 275544 B
+02:29:49  tables ready 8/9, slot reserved, lag 18440 B, held back 187792 B
+02:30:00  tables ready 8/9, slot reserved, lag 3888 B, held back 76192 B
+02:30:11  tables ready 8/9, slot reserved, lag 14424 B, held back 327184 B
+02:30:21  tables ready 8/9, slot reserved, lag 11800 B, held back 214920 B
+02:30:32  tables ready 8/9, slot reserved, lag 10112 B, held back 151648 B
+02:30:43  tables ready 8/9, slot reserved, lag 11712 B, held back 37112 B
+02:30:54  tables ready 8/9, slot reserved, lag 22960 B, held back 305680 B
+02:31:05  tables ready 8/9, slot reserved, lag 4984 B, held back 153424 B
+02:31:15  tables ready 8/9, slot reserved, lag 680 B, held back 44344 B
+02:31:26  tables ready 8/9, slot reserved, lag 11904 B, held back 239624 B
+02:31:37  tables ready 8/9, slot reserved, lag 9512 B, held back 259864 B
+02:31:48  tables ready 8/9, slot reserved, lag 26008 B, held back 147456 B
+02:31:59  tables ready 8/9, slot reserved, lag 192 B, held back 53704 B
+02:32:10  tables ready 8/9, slot reserved, lag 22752 B, held back 278672 B
+02:32:20  tables ready 9/9, slot reserved, lag 8616 B, held back 176520 B
+02:32:21  event anfangskopie_ende (copy took 366 s)
+02:32:21  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+02:34:26  waiting for a lag below 262144 B
+02:34:26  lag 2120 B
+02:34:28  probe of the lag stopped
+02:34:28  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+02:34:28  event schreibstopp (i1: writes refused until the router points to the target)
+02:34:30  final position of the source: 122/9C1C81B8
+02:34:30  event lag_null (i1: the target has everything up to 122/9C1C81B8, 2 s after the freeze)
+02:34:30  copying the values of the sequences
+02:34:31  counting the rows on both sides
+02:34:39  counting took 8 s
+02:34:39  row counts equal: app_user=7000,attachment=35047,folder=49000,label=35000,mailbox=7000,message=351988,message_label=115296,message_recipient=879146
+02:34:39  snapshot 0000002D-00004FE5-1 of the target exported
+02:34:39  event umschalten_start (router to the target)
+02:34:43  router now: target
+02:34:43  event umschalten_ende (answers carry X-Database: target)
+02:34:43  downtime of the writes: 15 s (from the write freeze to the router switch)
+02:34:43  arrivals of the probe: 493 rows in verzoegerung.csv
+02:34:43  removing the subscription, the slot, the publication and the schemas migration
+02:34:45  slots left on the source: 0
+02:34:45  waiting for the end of the load before the checks
+02:36:51  consistency check ffde9131-5490-45bb-89a9-20b960493cb1 in snapshot 0000002D-00004FE5-1
+02:54:02  note konsistenz_ergebnis (ok)
+02:54:02  note konsistenz_s (1031)
+02:54:02  consistency check: ok (1031 s)

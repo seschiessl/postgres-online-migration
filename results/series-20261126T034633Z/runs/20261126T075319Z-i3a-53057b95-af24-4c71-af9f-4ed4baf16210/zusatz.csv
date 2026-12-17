@@ -1,0 +1,6 @@
+zeit_utc,ereignis,details
+2026-11-26T08:00:33Z,k4_fk_verletzungen_mitte,"0"
+2026-11-26T08:02:44Z,uebersprungen_vor_start,"0"
+2026-11-26T08:02:45Z,k4_fk_verletzungen_ende,"0"
+2026-11-26T08:06:03Z,konsistenz_ergebnis,"ok"
+2026-11-26T08:06:03Z,konsistenz_s,"73"

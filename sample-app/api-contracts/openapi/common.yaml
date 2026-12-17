@@ -1,0 +1,88 @@
+# Building blocks that both APIs share: the error format, the headers and the pagination parameters.
+# Referenced from mailbox-api.yaml and administration-api.yaml (`common.yaml#/components/...`).
+components:
+  schemas:
+    Problem:
+      description: An error, in the format of RFC 9457 (problem details for HTTP APIs).
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          description: Identifies the kind of problem, for example `urn:mailbox:problem:write-freeze`.
+          example: urn:mailbox:problem:not-found
+        title:
+          type: string
+          example: Message not found
+        status:
+          type: integer
+          format: int32
+          example: 404
+        detail:
+          type: string
+        instance:
+          type: string
+          description: The path of the request.
+
+  headers:
+    XDatabase:
+      description: |
+        The role of the database the answering instance is connected to, for example `source` or
+        `target`. The load generator records it per request: it is how the measurements show
+        which database a request was served from, before, during and after a migration.
+      schema:
+        type: string
+        example: source
+    RetryAfter:
+      description: Seconds after which the request can be repeated.
+      schema:
+        type: integer
+        format: int32
+        example: 5
+
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: Maximum number of items in the answer.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 200
+        default: 50
+    Cursor:
+      name: cursor
+      in: query
+      description: The `nextCursor` of the previous answer. Opaque, only valid for the same query.
+      schema:
+        type: string
+
+  responses:
+    BadRequest:
+      description: The request is invalid.
+      headers:
+        X-Database:
+          $ref: "#/components/headers/XDatabase"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: The resource does not exist.
+      headers:
+        X-Database:
+          $ref: "#/components/headers/XDatabase"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: The request conflicts with the current state, for example a name that exists already.
+      headers:
+        X-Database:
+          $ref: "#/components/headers/XDatabase"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"

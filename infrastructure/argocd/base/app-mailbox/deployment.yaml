@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-mailbox
+  namespace: app-mailbox
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app-mailbox
+  template:
+    metadata:
+      labels:
+        app: app-mailbox
+    spec:
+      # No identity, no token of the API server: the page only talks to the mailbox service.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          # Built from the repository app-mailbox (GitHub Actions) and pushed as app-mailbox:main on every merge.
+          # Pinned by digest: Renovate proposes the new digest of the tag as a pull request.
+          image: crshared0000000b.azurecr.io/app-mailbox:main@sha256:7ab132b322019414679f043dca7c2e1e715b92ed9599917c5dad78a0cba2ebaf
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          # nginx writes its pid file and temporary files to /tmp.
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+      volumes:
+        - name: tmp
+          emptyDir: {}

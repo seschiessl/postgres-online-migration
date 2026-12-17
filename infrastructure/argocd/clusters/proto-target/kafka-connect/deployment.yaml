@@ -1,0 +1,170 @@
+# Kafka Connect with Debezium for iterations 2 and 3 of the migration experiments (tool-migration, README and
+# docs/i3-design.md): the Debezium source connector reads the PostgreSQL server of PROTO SOURCE (replication
+# connection, the password of the role migration_repl), the Debezium JDBC sink (iteration 2) writes to the one of this
+# environment with the workload identity. Confluent Cloud is only the broker.
+#
+# Off by default (replicas 0): the cluster has little memory to spare, and the scripts of the experiments scale it to 1
+# for a run (kubectl scale) and back to 0 afterwards. Argo CD does not undo that (ignoreDifferences of the Application).
+#
+# The secrets come from the Key Vaults with the Secrets Store CSI driver (secretproviderclass.yaml), with the workload
+# identity of the pod: the Kafka API key of the account sa-connect (tf-confluent) as environment variables, through a
+# Secret that the driver creates while the pod runs, and the password of the role migration_repl of PROTO SOURCE as a
+# file, read by the connector configuration through the DirectoryConfigProvider (${directory:/secrets/source:source-password}).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-connect
+  namespace: kafka-connect
+spec:
+  replicas: 0
+  # One worker: a second one would share the work, and the experiments run one connector at a time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: kafka-connect
+  template:
+    metadata:
+      labels:
+        app: kafka-connect
+        # The webhook of workload identity adds the token of the service account to the pod.
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: kafka-connect
+      # The webhook needs the token of the service account, nothing else does.
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001 # kafka, the user of the image
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: connect
+          # Debezium Connect with the plugin for the sign-in with a Microsoft Entra token (tool-migration, connect/).
+          # Pinned by digest once the first image exists, Renovate proposes new ones.
+          image: crshared0000000b.azurecr.io/connect:main@sha256:cd27519b03b71484cceb8bd610a7005e9e6f01e2c9f9aad6caebc67b0ceded0d
+          ports:
+            - name: rest
+              containerPort: 8083
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            # Defined first: the values below refer to them with $(NAME).
+            - name: KAFKA_API_KEY
+              valueFrom: {secretKeyRef: {name: kafka-connect-kafka, key: kafka-api-key}}
+            - name: KAFKA_API_SECRET
+              valueFrom: {secretKeyRef: {name: kafka-connect-kafka, key: kafka-api-secret}}
+            - name: BOOTSTRAP_SERVERS
+              valueFrom: {secretKeyRef: {name: kafka-connect-kafka, key: bootstrap-servers}}
+            - name: KAFKA_SASL_JAAS_CONFIG
+              value: org.apache.kafka.common.security.plain.PlainLoginModule required username="$(KAFKA_API_KEY)" password="$(KAFKA_API_SECRET)";
+            - name: KAFKA_HEAP_OPTS
+              value: -Xms256M -Xmx768M
+            # The cluster of the worker: the three internal topics, in Confluent Cloud (replication factor 3 is fixed there).
+            - name: GROUP_ID
+              value: migration-connect
+            - name: CONFIG_STORAGE_TOPIC
+              value: migration_connect_configs
+            - name: OFFSET_STORAGE_TOPIC
+              value: migration_connect_offsets
+            - name: STATUS_STORAGE_TOPIC
+              value: migration_connect_status
+            # The image takes only the variables of the three topics, the group and the flush interval by their plain
+            # names. Every other worker property needs the prefix CONNECT_ (without it the worker used a replication
+            # factor of 1, which Confluent Cloud refuses, and 25 partitions).
+            - name: CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR
+              value: "3"
+            - name: CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR
+              value: "3"
+            - name: CONNECT_STATUS_STORAGE_REPLICATION_FACTOR
+              value: "3"
+            - name: CONNECT_OFFSET_STORAGE_PARTITIONS
+              value: "5" # the image default of 25 is more than a prototype needs (limits of the Basic cluster)
+            - name: CONNECT_STATUS_STORAGE_PARTITIONS
+              value: "3"
+            # SASL_SSL with the API key: set for the worker and again for the clients that the connectors use (Kafka
+            # Connect docs, "Running Kafka Connect").
+            - name: CONNECT_SECURITY_PROTOCOL
+              value: SASL_SSL
+            - name: CONNECT_SASL_MECHANISM
+              value: PLAIN
+            - name: CONNECT_SASL_JAAS_CONFIG
+              value: $(KAFKA_SASL_JAAS_CONFIG)
+            - name: CONNECT_PRODUCER_SECURITY_PROTOCOL
+              value: SASL_SSL
+            - name: CONNECT_PRODUCER_SASL_MECHANISM
+              value: PLAIN
+            - name: CONNECT_PRODUCER_SASL_JAAS_CONFIG
+              value: $(KAFKA_SASL_JAAS_CONFIG)
+            - name: CONNECT_CONSUMER_SECURITY_PROTOCOL
+              value: SASL_SSL
+            - name: CONNECT_CONSUMER_SASL_MECHANISM
+              value: PLAIN
+            - name: CONNECT_CONSUMER_SASL_JAAS_CONFIG
+              value: $(KAFKA_SASL_JAAS_CONFIG)
+            # Confluent Cloud wants the broker to be addressed by its name (it checks the certificate).
+            - name: CONNECT_PRODUCER_CLIENT_DNS_LOOKUP
+              value: use_all_dns_ips
+            - name: CONNECT_CONSUMER_CLIENT_DNS_LOOKUP
+              value: use_all_dns_ips
+            # The password of the source database comes from a file (config provider), not from the configuration.
+            - name: CONNECT_CONFIG_PROVIDERS
+              value: directory
+            - name: CONNECT_CONFIG_PROVIDERS_DIRECTORY_CLASS
+              value: org.apache.kafka.common.config.provider.DirectoryConfigProvider
+            # Less WAL kept back on the source and fewer duplicates after a restart than with the default of 60 s (B1).
+            # (the plain name: the entrypoint of the image sets CONNECT_OFFSET_FLUSH_INTERVAL_MS from it, with 60 s as the default)
+            - name: OFFSET_FLUSH_INTERVAL_MS
+              value: "10000"
+            # The connectors of the experiments set producer and consumer properties themselves (for example the size
+            # of the largest message).
+            - name: CONNECT_CONNECTOR_CLIENT_CONFIG_OVERRIDE_POLICY
+              value: All
+          volumeMounts:
+            # Mounting this volume is what makes the driver create the Secret kafka-connect-kafka (the environment above).
+            - name: secrets-kafka
+              mountPath: /secrets/kafka
+              readOnly: true
+            - name: secrets-source
+              mountPath: /secrets/source
+              readOnly: true
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 1280Mi
+          startupProbe:
+            httpGet:
+              path: /
+              port: rest
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /
+              port: rest
+            periodSeconds: 30
+            failureThreshold: 4
+          readinessProbe:
+            httpGet:
+              path: /
+              port: rest
+            periodSeconds: 10
+      volumes:
+        - name: secrets-kafka
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: kafka-connect-target
+        - name: secrets-source
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: kafka-connect-source

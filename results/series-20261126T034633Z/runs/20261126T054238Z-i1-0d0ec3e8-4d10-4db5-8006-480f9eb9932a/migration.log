@@ -1,0 +1,39 @@
+05:46:47  checking the preconditions
+05:46:52  schema version 1 on both sides, target empty, no replication objects, owner of the tables "id-mailbox-proto-source-gerwestce-001"
+05:46:52  publication i1_pub on the source (with migration.marker for the probe)
+05:46:53  event anfangskopie_start (create subscription, copy_data)
+psql:<stdin>:1: NOTICE:  created replication slot "i1_sub" on publisher
+05:46:54  subscription i1_sub on the target
+05:46:54  probe of the lag started (one row per 1 s in migration.marker of the source)
+05:46:54  waiting for the copy of the tables (the source keeps taking writes)
+05:47:05  tables ready 8/9, slot reserved, lag 8016 B, held back 158600 B
+05:47:15  tables ready 8/9, slot reserved, lag 11464 B, held back 337000 B
+05:47:26  tables ready 8/9, slot reserved, lag 4112 B, held back 125776 B
+05:47:36  tables ready 8/9, slot reserved, lag 4280 B, held back 29312 B
+05:47:47  tables ready 9/9, slot reserved, lag 5664 B, held back 276272 B
+05:47:47  event anfangskopie_ende (copy took 54 s)
+05:47:47  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+05:49:52  waiting for a lag below 262144 B
+05:49:52  lag 4192 B
+05:49:52  probe of the lag stopped
+05:49:53  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+05:49:53  event schreibstopp (i1: writes refused until the router points to the target)
+05:49:55  final position of the source: BD/2222A050
+05:49:55  event lag_null (i1: the target has everything up to BD/2222A050, 3 s after the freeze)
+05:49:55  copying the values of the sequences
+05:49:56  counting the rows on both sides
+05:49:56  counting took 0 s
+05:49:56  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51159,message_label=16529,message_recipient=127157
+05:49:56  snapshot 00000016-000034AE-1 of the target exported
+05:49:56  event umschalten_start (router to the target)
+05:49:58  router now: target
+05:49:58  event umschalten_ende (answers carry X-Database: target)
+05:49:58  downtime of the writes: 6 s (from the write freeze to the router switch)
+05:49:58  arrivals of the probe: 179 rows in verzoegerung.csv
+05:49:58  removing the subscription, the slot, the publication and the schemas migration
+05:50:00  slots left on the source: 0
+05:50:00  waiting for the end of the load before the checks
+05:52:02  consistency check 57ede4d3-ac5b-4444-9e7b-5d1fe55199c3 in snapshot 00000016-000034AE-1
+05:53:09  note konsistenz_ergebnis (ok)
+05:53:09  note konsistenz_s (67)
+05:53:09  consistency check: ok (67 s)

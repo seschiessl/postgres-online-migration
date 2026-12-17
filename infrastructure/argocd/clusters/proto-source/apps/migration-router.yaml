@@ -1,0 +1,27 @@
+# The stable address of the migration experiments (repository tool-migration, README of this repository). Only in
+# PROTO SOURCE: the load generator runs here, and the router forwards to the mailbox service here or to the one of
+# PROTO TARGET. Wave 3: after the gateway and the services.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: migration-router
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:seschiessl/argocd-proto.git
+    targetRevision: HEAD
+    path: clusters/proto-source/migration-router
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: migration-router
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

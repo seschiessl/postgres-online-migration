@@ -1,0 +1,3 @@
+misconfigurations:
+  - id: AZU-0013
+    statement: "The module does not impose a network topology: the caller chooses public_network_access_enabled, network_acls and private_endpoint."

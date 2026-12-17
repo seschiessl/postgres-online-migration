@@ -1,0 +1,52 @@
+# A lab for iterations 2 and 3 on the Mac: two PostgreSQL 18 servers, a Kafka broker (Redpanda, the Kafka API only)
+# and Kafka Connect with Debezium. Nothing here touches Azure. Passwords are the lab's own, the ports are on localhost.
+name: migration-lab
+
+services:
+  pg-src:
+    image: postgres:18
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=10", "-c", "max_wal_senders=10"]
+    environment: {POSTGRES_PASSWORD: lab, POSTGRES_DB: mailbox}
+    ports: ["15432:5432"]
+    volumes: ["./init-common/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro", "./init-source/02-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U postgres -d mailbox"], interval: 3s, retries: 30}
+
+  pg-tgt:
+    image: postgres:18
+    environment: {POSTGRES_PASSWORD: lab, POSTGRES_DB: mailbox}
+    ports: ["15433:5432"]
+    volumes: ["./init-common/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U postgres -d mailbox"], interval: 3s, retries: 30}
+
+  redpanda:
+    image: redpandadata/redpanda:latest
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --memory=512M
+      - --overprovisioned
+      - --node-id=0
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    ports: ["19092:19092"]
+    healthcheck: {test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"], interval: 5s, retries: 30}
+
+  connect:
+    image: quay.io/debezium/connect:3.7.1.Final
+    depends_on:
+      pg-src: {condition: service_healthy}
+      pg-tgt: {condition: service_healthy}
+      redpanda: {condition: service_healthy}
+    environment:
+      BOOTSTRAP_SERVERS: redpanda:9092
+      GROUP_ID: lab-connect
+      CONFIG_STORAGE_TOPIC: lab_connect_configs
+      OFFSET_STORAGE_TOPIC: lab_connect_offsets
+      STATUS_STORAGE_TOPIC: lab_connect_status
+      # No schema registry in the lab: JSON with the schema in every message (the JDBC sink needs the schema).
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "true"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "true"
+    ports: ["18083:8083"]

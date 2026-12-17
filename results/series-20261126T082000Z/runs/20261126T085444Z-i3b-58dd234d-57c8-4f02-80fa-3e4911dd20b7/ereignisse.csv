@@ -1,0 +1,6 @@
+zeit_utc,ereignis,details
+2026-11-26T08:56:48.050Z,lauf_start,"i3b"
+2026-11-26T09:00:04.105Z,anfangskopie_start,"i3b: source connector created, snapshot"
+2026-11-26T09:02:00.066Z,anfangskopie_ende,"snapshot, start marker and a lag of 0 ms: 115 s"
+2026-11-26T09:04:04.084Z,abbruch,"i3b: aborted on request at after_hold (ABORT_AT), the source stays leading"
+2026-11-26T09:06:04.462Z,lauf_ende,"i3b"

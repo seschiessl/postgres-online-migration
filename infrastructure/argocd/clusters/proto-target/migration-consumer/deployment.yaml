@@ -1,0 +1,109 @@
+# The own consumer of iteration 3 (service-migration-consumer, tool-migration docs/i3-design.md): reads the events of Debezium from
+# Confluent Cloud and applies the transactions of the source to the PostgreSQL server of this environment, in the order of their
+# commits, with the workload identity.
+#
+# Off by default (replicas 0): the cluster has little memory to spare, and the scripts of iteration 3 scale it to 1 for a run
+# (kubectl scale) and back to 0 afterwards. Argo CD does not undo that (ignoreDifferences of the Application). The run and the topic
+# prefix change with every run: the script sets them (kubectl set env) before it scales up.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: migration-consumer
+  namespace: migration-consumer
+spec:
+  replicas: 0
+  # One consumer: the transactions are applied one after the other in the order of the commits.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: migration-consumer
+  template:
+    metadata:
+      labels:
+        app: migration-consumer
+        # The webhook of workload identity adds the token of the service account to the pod.
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: migration-consumer
+      # The webhook needs the token of the service account, nothing else does.
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # The image of service-migration-consumer. Pinned by digest once the first one exists, Renovate proposes new ones.
+          image: crshared0000000b.azurecr.io/migration-consumer:main@sha256:60061b6c7e9a3907ecb0085504567a81924c0554b3a380e487cd2064ff54fae9
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            # Defined first: the values below refer to them with $(NAME).
+            - name: KAFKA_API_KEY
+              valueFrom: {secretKeyRef: {name: migration-consumer-kafka, key: kafka-api-key}}
+            - name: KAFKA_API_SECRET
+              valueFrom: {secretKeyRef: {name: migration-consumer-kafka, key: kafka-api-secret}}
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              valueFrom: {secretKeyRef: {name: migration-consumer-kafka, key: bootstrap-servers}}
+            - name: KAFKA_SECURITY_PROTOCOL
+              value: SASL_SSL
+            - name: KAFKA_SASL_JAAS_CONFIG
+              value: org.apache.kafka.common.security.plain.PlainLoginModule required username="$(KAFKA_API_KEY)" password="$(KAFKA_API_SECRET)";
+            # No password: the plugin signs in with a token of the workload identity. The name of the identity is its role in the database.
+            - name: TARGET_DB_URL
+              value: "jdbc:postgresql://psql-proto-target-00000006.postgres.database.azure.com:5432/mailbox?sslmode=require&authenticationPluginClassName=com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin"
+            - name: TARGET_DB_USER
+              value: id-consumer-proto-target-gerwestce-001
+            # The connections of the pool count against the connections of the server (50 on the smallest size).
+            - name: TARGET_DB_POOL
+              value: "8"
+            # Set by the script of the run before it scales the consumer up: the run (key of the position in migration.apply_state)
+            # and the topic prefix of the Debezium connector of that run.
+            - name: CONSUMER_RUN
+              value: none
+            - name: CONSUMER_TOPIC_PREFIX
+              value: i3-none
+            - name: JAVA_TOOL_OPTIONS
+              value: -XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError
+          volumeMounts:
+            # Mounting this volume is what makes the driver create the Secret migration-consumer-kafka (the environment above).
+            - name: secrets-kafka
+              mountPath: /secrets/kafka
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 640Mi
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 10
+      volumes:
+        - name: secrets-kafka
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: migration-consumer-kafka
+        - name: tmp
+          emptyDir: {}

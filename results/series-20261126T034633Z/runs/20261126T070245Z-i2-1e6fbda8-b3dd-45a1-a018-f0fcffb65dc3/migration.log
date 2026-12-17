@@ -1,0 +1,60 @@
+07:06:54  the token from az is valid for 1726 s
+07:06:54  checking the preconditions
+07:07:03  schema version 1 on both sides, target empty, run 20261126070654
+07:07:04  publication i2_20261126070654 on the source (with migration.marker for the probe)
+07:07:04  foreign keys of the target dropped for the copy: 11
+07:07:48  Kafka Connect is up
+07:07:49  event anfangskopie_start (i2: source connector and JDBC sink created, snapshot)
+07:07:55  source connector i2-source-20261126070654 runs
+07:08:08  sink connector i2-sink-20261126070654 runs
+07:08:08  probe of the lag started (one row per 1 s in migration.marker of the source)
+07:08:08  waiting for the snapshot (the source keeps taking writes)
+07:08:23  snapshot running, sink lag 25815 records, slot reserved, held back 4603696 B
+07:08:37  snapshot running, sink lag 49441 records, slot reserved, held back 4898432 B
+07:08:53  snapshot running, sink lag 71418 records, slot reserved, held back 5070376 B
+07:09:08  snapshot running, sink lag 95091 records, slot reserved, held back 5331480 B
+07:09:20  Debezium has read the snapshot
+07:09:23  snapshot 1, sink lag 45313 records, slot reserved, held back 5683728 B
+07:09:38  snapshot 1, sink lag 2088 records, slot reserved, held back 677192 B
+07:09:52  snapshot 1, sink lag 310 records, slot reserved, held back 589192 B
+07:10:07  snapshot 1, sink lag 164 records, slot reserved, held back 302744 B
+07:10:22  snapshot 1, sink lag 76 records, slot reserved, held back 573384 B
+07:10:23  event anfangskopie_ende (snapshot and sink: 154 s)
+07:10:23  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+07:12:36  the token from az is valid for 1384 s
+07:12:36  probe of the lag stopped
+07:12:36  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+07:12:36  event schreibstopp (i2: writes refused until the router points to the target)
+07:12:39  final position of the source: BF/5C490C98 (inside one update that changes nothing)
+07:12:51  Debezium has confirmed BF/5C490C98 after 15 s
+07:12:59  event lag_null (i2: Debezium and the sink have everything up to BF/5C490C98, 23 s after the freeze)
+07:12:59  copying the values of the sequences
+07:13:00  foreign keys added back (NOT VALID) in 1 s
+07:13:00  counting the rows on both sides
+07:13:00  counting took 0 s
+07:13:00  row counts equal: app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51599,message_label=16529,message_recipient=128008
+07:13:00  snapshot 00000007-00004C55-1 of the target exported
+07:13:00  event umschalten_start (router to the target)
+07:13:03  router now: target
+07:13:03  event umschalten_ende (answers carry X-Database: target)
+07:13:04  arrivals of the probe: 269 rows in verzoegerung.csv
+07:13:04  downtime of the writes: 28 s (from the write freeze to the router switch)
+07:13:04  note fk_validierung_s (0)
+07:13:04  removing the connectors, the slot, the publication, the schemas migration and the topics of the run
+07:13:12  topic __debezium-heartbeat.i2-20261126070654 deleted
+07:13:12  topic i2-20261126070654.migration.marker deleted
+07:13:12  topic i2-20261126070654.public.app_user deleted
+07:13:13  topic i2-20261126070654.public.attachment deleted
+07:13:13  topic i2-20261126070654.public.folder deleted
+07:13:13  topic i2-20261126070654.public.label deleted
+07:13:13  topic i2-20261126070654.public.mailbox deleted
+07:13:13  topic i2-20261126070654.public.message deleted
+07:13:14  topic i2-20261126070654.public.message_label deleted
+07:13:14  topic i2-20261126070654.public.message_recipient deleted
+07:13:15  Kafka Connect stopped
+07:13:16  slots left on the source: 0
+07:13:16  waiting for the end of the load before the checks
+07:15:23  consistency check 0bd405ce-81e7-4b0b-bab7-a2ba3dd9cbeb in snapshot 00000007-00004C55-1
+07:16:30  note konsistenz_ergebnis (ok)
+07:16:30  note konsistenz_s (67)
+07:16:30  consistency check: ok (67 s)

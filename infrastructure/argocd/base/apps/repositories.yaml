@@ -1,0 +1,16 @@
+# Helm charts from OCI registries have to be registered with enableOCI. No credentials, the
+# registry is public. Wave -1: before the applications that use it.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oci-envoyproxy
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+stringData:
+  name: envoyproxy
+  url: docker.io/envoyproxy
+  type: helm
+  enableOCI: "true"

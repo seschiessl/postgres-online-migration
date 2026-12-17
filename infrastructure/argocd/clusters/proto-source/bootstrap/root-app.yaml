@@ -1,0 +1,23 @@
+# The only object that has to be applied by hand to a new cluster (kubectl apply -f). It
+# watches the directory clusters/proto-source/apps of this repository, and every Application and every other
+# manifest in it is created from there: this is the "app of apps".
+#
+# No finalizer: deleting this Application does not delete what it deployed.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:seschiessl/argocd-proto.git
+    targetRevision: main
+    path: clusters/proto-source/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

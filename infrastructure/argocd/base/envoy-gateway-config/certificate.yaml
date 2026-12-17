@@ -1,0 +1,16 @@
+# One wildcard certificate for every application of the domain. A wildcard keeps the
+# individual hostnames out of the public Certificate Transparency logs.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-environment
+  namespace: envoy-gateway-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  secretName: wildcard-environment-tls
+  dnsNames:
+    - "*.environment.invalid"
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt

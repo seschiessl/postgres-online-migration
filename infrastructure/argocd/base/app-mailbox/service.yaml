@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-mailbox
+  namespace: app-mailbox
+spec:
+  selector:
+    app: app-mailbox
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

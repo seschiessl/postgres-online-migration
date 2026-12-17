@@ -1,0 +1,112 @@
+{
+  "iteration": "i1",
+  "load_run": "ef8dc4ad-5d6e-4cf7-8bb1-819959a3859f",
+  "rate_per_s": 20,
+  "before_s": 120,
+  "after_s": 120,
+  "load_seed": 1,
+  "hold_s": 120,
+  "warmup_s": 120,
+  "abort_at": "",
+  "tool_migration_commit": "2f5a7fccada2271f204010168078336afcec860a",
+  "uncommitted_changes": "no",
+  "postgresql": {
+    "source": "18.6",
+    "target": "18.6"
+  },
+  "source_free_storage_bytes_at_start": 122118438912,
+  "database_bytes_at_start": {
+    "source": 1473492671,
+    "target": 9565887
+  },
+  "deployments": [
+    {
+      "cluster": "aks-proto-source-gerwestce",
+      "namespace": "app-administration",
+      "name": "app-administration",
+      "images": [
+        "crshared0000000b.azurecr.io/app-administration:main@sha256:95e3279363a00f309c25d65d91792535028afcd974bce8b84a23e72f5fd5ce28"
+      ]
+    },
+    {
+      "cluster": "aks-proto-source-gerwestce",
+      "namespace": "app-mailbox",
+      "name": "app-mailbox",
+      "images": [
+        "crshared0000000b.azurecr.io/app-mailbox:main@sha256:7ab132b322019414679f043dca7c2e1e715b92ed9599917c5dad78a0cba2ebaf"
+      ]
+    },
+    {
+      "cluster": "aks-proto-source-gerwestce",
+      "namespace": "migration-router",
+      "name": "migration-router",
+      "images": [
+        "nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e"
+      ]
+    },
+    {
+      "cluster": "aks-proto-source-gerwestce",
+      "namespace": "service-administration",
+      "name": "service-administration",
+      "images": [
+        "crshared0000000b.azurecr.io/service-administration:main@sha256:3720a4906ceedf30f03baf5aef074a2885cf0abc05f9e67c8cffce36cd7eaad1"
+      ]
+    },
+    {
+      "cluster": "aks-proto-source-gerwestce",
+      "namespace": "service-mailbox",
+      "name": "service-mailbox",
+      "images": [
+        "crshared0000000b.azurecr.io/service-mailbox:main@sha256:ec0ecdcc8e808bbc782aba88db804be5ac59952727cdf61c6346d577cb88373e"
+      ]
+    },
+    {
+      "cluster": "aks-proto-target-gerwestce",
+      "namespace": "app-administration",
+      "name": "app-administration",
+      "images": [
+        "crshared0000000b.azurecr.io/app-administration:main@sha256:95e3279363a00f309c25d65d91792535028afcd974bce8b84a23e72f5fd5ce28"
+      ]
+    },
+    {
+      "cluster": "aks-proto-target-gerwestce",
+      "namespace": "app-mailbox",
+      "name": "app-mailbox",
+      "images": [
+        "crshared0000000b.azurecr.io/app-mailbox:main@sha256:7ab132b322019414679f043dca7c2e1e715b92ed9599917c5dad78a0cba2ebaf"
+      ]
+    },
+    {
+      "cluster": "aks-proto-target-gerwestce",
+      "namespace": "kafka-connect",
+      "name": "kafka-connect",
+      "images": [
+        "crshared0000000b.azurecr.io/connect:main@sha256:cd27519b03b71484cceb8bd610a7005e9e6f01e2c9f9aad6caebc67b0ceded0d"
+      ]
+    },
+    {
+      "cluster": "aks-proto-target-gerwestce",
+      "namespace": "migration-consumer",
+      "name": "migration-consumer",
+      "images": [
+        "crshared0000000b.azurecr.io/migration-consumer:main@sha256:60061b6c7e9a3907ecb0085504567a81924c0554b3a380e487cd2064ff54fae9"
+      ]
+    },
+    {
+      "cluster": "aks-proto-target-gerwestce",
+      "namespace": "service-administration",
+      "name": "service-administration",
+      "images": [
+        "crshared0000000b.azurecr.io/service-administration:main@sha256:3720a4906ceedf30f03baf5aef074a2885cf0abc05f9e67c8cffce36cd7eaad1"
+      ]
+    },
+    {
+      "cluster": "aks-proto-target-gerwestce",
+      "namespace": "service-mailbox",
+      "name": "service-mailbox",
+      "images": [
+        "crshared0000000b.azurecr.io/service-mailbox:main@sha256:ec0ecdcc8e808bbc782aba88db804be5ac59952727cdf61c6346d577cb88373e"
+      ]
+    }
+  ]
+}

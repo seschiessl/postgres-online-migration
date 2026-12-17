@@ -1,0 +1,62 @@
+10:37:53  checking the preconditions
+10:37:57  schema version 1 on both sides, target empty, no replication objects, owner of the tables "id-mailbox-proto-source-gerwestce-001"
+10:37:58  publication i1_pub on the source (with migration.marker for the probe)
+10:37:58  event anfangskopie_start (create subscription, copy_data)
+psql:<stdin>:1: NOTICE:  created replication slot "i1_sub" on publisher
+10:38:00  subscription i1_sub on the target
+10:38:00  probe of the lag started (one row per 1 s in migration.marker of the source)
+10:38:00  waiting for the copy of the tables (the source keeps taking writes)
+10:38:10  tables ready 6/9, slot reserved, lag 7680 B, held back 173016 B
+10:38:21  tables ready 7/9, slot reserved, lag 9552 B, held back 123792 B
+10:38:32  tables ready 7/9, slot reserved, lag 2864 B, held back 18720 B
+10:38:42  tables ready 7/9, slot reserved, lag 19632 B, held back 231624 B
+10:38:53  tables ready 7/9, slot reserved, lag 192 B, held back 176384 B
+10:39:04  tables ready 7/9, slot reserved, lag 3736 B, held back 93168 B
+10:39:15  tables ready 8/9, slot reserved, lag 3312 B, held back 292840 B
+10:39:25  tables ready 8/9, slot reserved, lag 192 B, held back 161848 B
+10:39:36  tables ready 8/9, slot reserved, lag 9456 B, held back 116168 B
+10:39:46  tables ready 8/9, slot reserved, lag 4144 B, held back 14120 B
+10:39:57  tables ready 8/9, slot reserved, lag 14016 B, held back 220504 B
+10:40:08  tables ready 8/9, slot reserved, lag 12976 B, held back 173552 B
+10:40:18  tables ready 8/9, slot reserved, lag 4304 B, held back 73320 B
+10:40:29  tables ready 8/9, slot reserved, lag 10304 B, held back 5300592 B
+10:40:40  tables ready 8/9, slot reserved, lag 256 B, held back 166440 B
+10:40:51  tables ready 8/9, slot reserved, lag 6160 B, held back 123464 B
+10:41:02  tables ready 8/9, slot reserved, lag 5400 B, held back 29384 B
+10:41:13  tables ready 8/9, slot reserved, lag 3704 B, held back 250568 B
+10:41:25  tables ready 8/9, slot reserved, lag 3536 B, held back 42936 B
+10:41:36  tables ready 8/9, slot reserved, lag 192 B, held back 134312 B
+10:41:47  tables ready 8/9, slot reserved, lag 0 B, held back 53720 B
+10:41:58  tables ready 8/9, slot reserved, lag 5184 B, held back 268400 B
+10:42:09  tables ready 8/9, slot reserved, lag 15608 B, held back 178208 B
+10:42:20  tables ready 8/9, slot reserved, lag 7112 B, held back 92008 B
+10:42:31  tables ready 8/9, slot reserved, lag 12992 B, held back 13048 B
+10:42:41  tables ready 8/9, slot reserved, lag 14672 B, held back 445936 B
+10:42:52  tables ready 8/9, slot reserved, lag 19976 B, held back 346944 B
+10:43:03  tables ready 9/9, slot reserved, lag 22184 B, held back 141632 B
+10:43:04  event anfangskopie_ende (copy took 305 s)
+10:43:04  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+10:45:08  waiting for a lag below 262144 B
+10:45:09  lag 3704 B
+10:45:09  probe of the lag stopped
+10:45:09  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+10:45:09  event schreibstopp (i1: writes refused until the router points to the target)
+10:45:11  final position of the source: CB/FF7D2FB8
+10:45:11  event lag_null (i1: the target has everything up to CB/FF7D2FB8, 2 s after the freeze)
+10:45:12  copying the values of the sequences
+10:45:12  counting the rows on both sides
+10:45:16  counting took 4 s
+10:45:16  row counts equal: app_user=7000,attachment=35047,folder=49000,label=35000,mailbox=7000,message=351893,message_label=115296,message_recipient=878947
+10:45:16  snapshot 0000001F-00002439-1 of the target exported
+10:45:16  event umschalten_start (router to the target)
+10:45:20  router now: target
+10:45:20  event umschalten_ende (answers carry X-Database: target)
+10:45:20  downtime of the writes: 11 s (from the write freeze to the router switch)
+10:45:20  arrivals of the probe: 430 rows in verzoegerung.csv
+10:45:20  removing the subscription, the slot, the publication and the schemas migration
+10:45:22  slots left on the source: 0
+10:45:22  waiting for the end of the load before the checks
+10:47:24  consistency check c09f6466-71a0-41b8-acf5-602a992ad5f4 in snapshot 0000001F-00002439-1
+11:01:01  note konsistenz_ergebnis (ok)
+11:01:01  note konsistenz_s (817)
+11:01:01  consistency check: ok (817 s)

@@ -1,0 +1,101 @@
+00:31:59  checking the preconditions
+00:32:08  schema version 1 on both sides, target empty, run 20261127003159
+00:32:09  publication i2_20261127003159 on the source (with migration.marker for the probe)
+00:32:09  foreign keys of the target dropped for the copy: 11
+00:32:53  Kafka Connect is up
+00:32:54  event anfangskopie_start (i2: source connector and JDBC sink created, snapshot)
+00:32:56  source connector i2-source-20261127003159 runs
+00:33:05  sink connector i2-sink-20261127003159 runs
+00:33:05  probe of the lag started (one row per 1 s in migration.marker of the source)
+00:33:05  waiting for the snapshot (the source keeps taking writes)
+00:33:18  snapshot running, sink lag 7135 records, slot reserved, held back 347308712 B
+00:33:32  snapshot running, sink lag 5592 records, slot reserved, held back 612176424 B
+00:33:46  snapshot running, sink lag 8536 records, slot reserved, held back 849847816 B
+00:34:00  snapshot running, sink lag 11170 records, slot reserved, held back 1090648744 B
+00:34:14  snapshot running, sink lag 14562 records, slot reserved, held back 1342572848 B
+00:34:28  snapshot running, sink lag 17335 records, slot reserved, held back 1594235560 B
+00:34:42  snapshot running, sink lag 20304 records, slot reserved, held back 1830886232 B
+00:34:56  snapshot running, sink lag 23778 records, slot reserved, held back 2104351400 B
+00:35:10  snapshot running, sink lag 26138 records, slot reserved, held back 2514729608 B
+00:35:24  snapshot running, sink lag 30275 records, slot reserved, held back 2860677800 B
+00:35:38  snapshot running, sink lag 28181 records, slot reserved, held back 3277126312 B
+00:35:53  snapshot running, sink lag 26062 records, slot reserved, held back 3723696808 B
+00:36:07  snapshot running, sink lag 25628 records, slot reserved, held back 3896266920 B
+00:36:21  snapshot running, sink lag 59458 records, slot reserved, held back 3896663848 B
+00:36:36  snapshot running, sink lag 45708 records, slot reserved, held back 3897018528 B
+00:36:52  snapshot running, sink lag 51065 records, slot reserved, held back 3897338880 B
+00:37:07  snapshot running, sink lag 57979 records, slot reserved, held back 3897712688 B
+00:37:22  snapshot running, sink lag 41099 records, slot reserved, held back 3898128616 B
+00:37:37  snapshot running, sink lag 51971 records, slot reserved, held back 3898495376 B
+00:37:52  snapshot running, sink lag 36316 records, slot reserved, held back 3898853536 B
+00:38:06  snapshot running, sink lag 40923 records, slot reserved, held back 3899213216 B
+00:38:21  snapshot running, sink lag 27876 records, slot reserved, held back 3899527336 B
+00:38:36  snapshot running, sink lag 35601 records, slot reserved, held back 3899839272 B
+00:38:51  snapshot running, sink lag 28863 records, slot reserved, held back 3900215920 B
+00:39:06  snapshot running, sink lag 33544 records, slot reserved, held back 3900563184 B
+00:39:21  snapshot running, sink lag 38647 records, slot reserved, held back 3900929776 B
+00:39:36  snapshot running, sink lag 28690 records, slot reserved, held back 3901231000 B
+00:39:52  snapshot running, sink lag 44546 records, slot reserved, held back 3901602560 B
+00:40:07  snapshot running, sink lag 80222 records, slot reserved, held back 3901969744 B
+00:40:23  snapshot running, sink lag 61642 records, slot reserved, held back 3902237904 B
+00:40:39  snapshot running, sink lag 93883 records, slot reserved, held back 3902521048 B
+00:40:55  snapshot running, sink lag 57963 records, slot reserved, held back 3902869680 B
+00:41:11  snapshot running, sink lag 83465 records, slot reserved, held back 3903197792 B
+00:41:26  snapshot running, sink lag 56504 records, slot reserved, held back 3903549928 B
+00:41:43  snapshot running, sink lag 49485 records, slot reserved, held back 3903975968 B
+00:41:59  snapshot running, sink lag 69320 records, slot reserved, held back 3904314496 B
+00:42:14  snapshot running, sink lag 55604 records, slot reserved, held back 3904626544 B
+00:42:30  snapshot running, sink lag 75514 records, slot reserved, held back 3904925832 B
+00:42:46  snapshot running, sink lag 60186 records, slot reserved, held back 3905225808 B
+00:43:01  snapshot running, sink lag 90704 records, slot reserved, held back 3905587904 B
+00:43:17  snapshot running, sink lag 63725 records, slot reserved, held back 3905916392 B
+00:43:29  Debezium has read the snapshot
+00:43:33  snapshot 1, sink lag 33539 records, slot reserved, held back 3906251808 B
+00:43:48  snapshot 1, sink lag 16172 records, slot reserved, held back 3906605248 B
+00:44:03  snapshot 1, sink lag 7106 records, slot reserved, held back 687776 B
+00:44:19  snapshot 1, sink lag 6034 records, slot reserved, held back 2942696 B
+00:44:34  snapshot 1, sink lag 4389 records, slot reserved, held back 11485256 B
+00:44:49  snapshot 1, sink lag 4185 records, slot reserved, held back 11868888 B
+00:45:04  snapshot 1, sink lag 2775 records, slot reserved, held back 845184 B
+00:45:20  snapshot 1, sink lag 1961 records, slot reserved, held back 1451840 B
+00:45:35  snapshot 1, sink lag 482 records, slot reserved, held back 607304 B
+00:45:50  snapshot 1, sink lag 127 records, slot reserved, held back 553728 B
+00:46:05  snapshot 1, sink lag 53 records, slot reserved, held back 543152 B
+00:46:07  event anfangskopie_ende (snapshot and sink: 793 s)
+00:46:07  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+00:48:09  probe of the lag stopped
+00:48:09  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+00:48:09  event schreibstopp (i2: writes refused until the router points to the target)
+00:48:12  final position of the source: 114/80717DF0 (inside one update that changes nothing)
+00:48:27  Debezium has confirmed 114/80717DF0 after 18 s
+00:48:36  event lag_null (i2: Debezium and the sink have everything up to 114/80717DF0, 27 s after the freeze)
+00:48:36  copying the values of the sequences
+00:48:37  foreign keys added back (NOT VALID) in 1 s
+00:48:37  counting the rows on both sides
+00:48:38  counting took 1 s
+00:48:38  row counts equal: app_user=7000,attachment=35047,folder=49000,label=35000,mailbox=7000,message=353295,message_label=115296,message_recipient=881728
+00:48:38  snapshot 00000024-000029F3-1 of the target exported
+00:48:38  event umschalten_start (router to the target)
+00:48:42  router now: target
+00:48:42  event umschalten_ende (answers carry X-Database: target)
+00:48:42  arrivals of the probe: 904 rows in verzoegerung.csv
+00:48:42  downtime of the writes: 33 s (from the write freeze to the router switch)
+00:48:43  note fk_validierung_s (1)
+00:48:43  removing the connectors, the slot, the publication, the schemas migration and the topics of the run
+00:48:52  topic __debezium-heartbeat.i2-20261127003159 deleted
+00:48:52  topic i2-20261127003159.migration.marker deleted
+00:48:52  topic i2-20261127003159.public.app_user deleted
+00:48:52  topic i2-20261127003159.public.attachment deleted
+00:48:52  topic i2-20261127003159.public.folder deleted
+00:48:52  topic i2-20261127003159.public.label deleted
+00:48:53  topic i2-20261127003159.public.mailbox deleted
+00:48:53  topic i2-20261127003159.public.message deleted
+00:48:53  topic i2-20261127003159.public.message_label deleted
+00:48:53  topic i2-20261127003159.public.message_recipient deleted
+00:48:54  Kafka Connect stopped
+00:48:55  slots left on the source: 0
+00:48:55  waiting for the end of the load before the checks
+00:51:03  consistency check f1271a64-5688-4e4a-a02b-7cad2e4af983 in snapshot 00000024-000029F3-1
+01:07:58  note konsistenz_ergebnis (ok)
+01:07:58  note konsistenz_s (1016)
+01:07:58  consistency check: ok (1016 s)

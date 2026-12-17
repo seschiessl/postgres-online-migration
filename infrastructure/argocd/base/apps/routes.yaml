@@ -1,0 +1,26 @@
+# The routes of the applications through the gateway. Wave 2: after the Gateway exists.
+# The diff is computed by the API server (server-side apply in dry-run), so the defaults that it
+# fills in (Gateway API) do not show up as a difference that never goes away.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: routes
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:seschiessl/argocd-proto.git
+    targetRevision: HEAD
+    path: clusters/environment/routes
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

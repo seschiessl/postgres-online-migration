@@ -1,0 +1,40 @@
+08:34:26  the token from az is valid for 605 s
+08:34:26  checking the preconditions
+08:34:35  schema version 1 on both sides, target empty, run 20261126083426
+08:34:36  publication i2_20261126083426 on the source (with migration.marker for the probe)
+08:34:36  foreign keys of the target dropped for the copy: 11
+08:35:20  Kafka Connect is up
+08:35:21  event anfangskopie_start (i2: source connector and JDBC sink created, snapshot)
+08:35:23  source connector i2-source-20261126083426 runs
+08:35:32  sink connector i2-sink-20261126083426 runs
+08:35:32  probe of the lag started (one row per 1 s in migration.marker of the source)
+08:35:32  waiting for the snapshot (the source keeps taking writes)
+08:35:45  snapshot running, sink lag 3936 records, slot reserved, held back 561960 B
+08:36:00  snapshot running, sink lag 24772 records, slot reserved, held back 904536 B
+08:36:15  snapshot running, sink lag 29311 records, slot reserved, held back 1267224 B
+08:36:29  snapshot running, sink lag 3294 records, slot reserved, held back 1599464 B
+08:36:44  snapshot running, sink lag 3265 records, slot reserved, held back 1984176 B
+08:36:59  snapshot running, sink lag 4649 records, slot reserved, held back 2316064 B
+08:37:13  snapshot running, sink lag 7591 records, slot reserved, held back 2630680 B
+08:37:29  snapshot running, sink lag 16012 records, slot reserved, held back 2933000 B
+08:37:41  Debezium has read the snapshot
+08:37:44  snapshot 1, sink lag 32023 records, slot reserved, held back 3255448 B
+08:37:59  snapshot 1, sink lag 67 records, slot reserved, held back 196104 B
+08:38:14  snapshot 1, sink lag 154 records, slot reserved, held back 244320 B
+08:38:15  event anfangskopie_ende (snapshot and sink: 174 s)
+08:38:15  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+08:40:15  event abbruch (i2: aborted on request at after_hold (ABORT_AT), the source stays leading)
+08:40:15  probe of the lag stopped
+08:40:15  removing the connectors, the slot, the publication, the schemas migration and the topics of the run
+08:40:23  topic __debezium-heartbeat.i2-20261126083426 deleted
+08:40:24  topic i2-20261126083426.migration.marker deleted
+08:40:24  topic i2-20261126083426.public.app_user deleted
+08:40:24  topic i2-20261126083426.public.attachment deleted
+08:40:24  topic i2-20261126083426.public.folder deleted
+08:40:24  topic i2-20261126083426.public.label deleted
+08:40:24  topic i2-20261126083426.public.mailbox deleted
+08:40:25  topic i2-20261126083426.public.message deleted
+08:40:25  topic i2-20261126083426.public.message_label deleted
+08:40:25  topic i2-20261126083426.public.message_recipient deleted
+08:40:26  Kafka Connect stopped
+08:40:27  slots left on the source: 0

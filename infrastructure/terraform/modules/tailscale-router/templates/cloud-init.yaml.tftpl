@@ -1,0 +1,78 @@
+#cloud-config
+
+# Tailscale comes from its signed apt repository in a pinned version, so that a
+# rebuilt router is the same as the one before. The signing key is part of the
+# module and not downloaded at boot.
+apt:
+  sources:
+    tailscale:
+      source: "deb [signed-by=$KEY_FILE] https://pkgs.tailscale.com/stable/ubuntu $RELEASE main"
+      key: |
+        ${indent(8, apt_key)}
+
+package_update: true
+packages:
+  - curl
+  - jq
+  - [tailscale, "${tailscale_version}"]%{ if dns_forwarder }
+  - dnsmasq%{ endif }
+
+write_files:%{ if dns_forwarder }
+  # A DNS forwarder for the tailnet: it answers on the private address of the router (the tailnet reaches it through
+  # the route of the virtual network) and asks Azure's resolver, which answers from the private DNS zones that are
+  # linked to this virtual network. It does not listen on the loopback address, which systemd-resolved uses.
+  - path: /etc/dnsmasq.d/azure-forwarder.conf
+    permissions: "0644"
+    content: |
+      listen-address=${dns_address}
+      bind-interfaces
+      no-resolv
+      no-hosts
+      server=168.63.129.16
+      cache-size=0%{ endif }
+
+  - path: /etc/sysctl.d/99-tailscale.conf
+    permissions: "0644"
+    content: |
+      net.ipv4.ip_forward = 1
+      net.ipv6.conf.all.forwarding = 1
+
+  # Reads the auth key from Key Vault with the VM's managed identity and joins
+  # the tailnet. The key never touches the VM's disk or its custom data. The
+  # role assignment for the identity can take a few minutes to propagate, hence
+  # the retries.
+  - path: /usr/local/sbin/tailscale-enroll
+    permissions: "0700"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      if [ "$(tailscale status --json 2>/dev/null | jq -r '.BackendState // empty')" = "Running" ]; then
+        echo "already enrolled"
+        exit 0
+      fi
+
+      key=""
+      for attempt in $(seq 1 90); do
+        token="$(curl -fsS -H 'Metadata: true' 'http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fvault.azure.net' | jq -r '.access_token // empty' || true)"
+        if [ -n "$token" ]; then
+          key="$(curl -fsS -H "Authorization: Bearer $token" '${key_vault_uri}secrets/${secret_name}?api-version=7.4' | jq -r '.value // empty' || true)"
+        fi
+        [ -n "$key" ] && break
+        echo "secret not readable yet (attempt $attempt)"
+        sleep 10
+      done
+      [ -n "$key" ] || { echo "could not read the auth key" >&2; exit 1; }
+
+      tailscale up \
+        --auth-key="$key" \
+        --hostname='${hostname}' \
+        --advertise-routes='${routes}' \
+        --accept-dns=${accept_dns}%{ if ssh_enabled } \
+        --ssh%{ endif }
+
+runcmd:
+  - sysctl --system
+  - apt-mark hold tailscale
+  - systemctl enable --now tailscaled
+  - /usr/local/sbin/tailscale-enroll

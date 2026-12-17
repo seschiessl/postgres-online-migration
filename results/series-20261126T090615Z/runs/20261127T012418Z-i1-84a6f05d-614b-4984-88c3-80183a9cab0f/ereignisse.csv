@@ -1,0 +1,9 @@
+zeit_utc,ereignis,details
+2026-11-27T01:26:21.328Z,lauf_start,"i1"
+2026-11-27T01:28:33.714Z,anfangskopie_start,"create subscription, copy_data"
+2026-11-27T01:35:24.639Z,anfangskopie_ende,"copy took 411 s"
+2026-11-27T01:37:31.317Z,schreibstopp,"i1: writes refused until the router points to the target"
+2026-11-27T01:37:33.799Z,lag_null,"i1: the target has everything up to 11A/3607B980, 2 s after the freeze"
+2026-11-27T01:37:42.183Z,umschalten_start,"router to the target"
+2026-11-27T01:37:45.625Z,umschalten_ende,"answers carry X-Database: target"
+2026-11-27T01:39:48.475Z,lauf_ende,"i1"

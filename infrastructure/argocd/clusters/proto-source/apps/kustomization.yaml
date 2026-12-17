@@ -1,0 +1,10 @@
+# The Applications of PROTO SOURCE: base/apps with the paths of the directories in this cluster directory.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../base/apps
+  - ../environment
+  # What exists in this environment only (plain manifests in clusters/proto-source/<name>/).
+  - migration-router.yaml
+components:
+  - ../../../base/environment

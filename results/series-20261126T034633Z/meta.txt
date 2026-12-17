@@ -1,0 +1,8 @@
+start: 2026-11-26T03:46:33Z
+iterations: i0 i1 i2 i3a i3b, runs each: 5 (i0 in the first 1), size: 1gb (1000 users x 50 messages), rate: 20/s, before/after: 120/120 s, hold: 120 s
+seeds: data 1 in every run, load generator the number of the round (1 to 5)
+tool-migration: 2f5a7fc 
+servers:
+  psql-proto-source-00000002 Standard_D2ds_v5 18 128 P10
+  psql-proto-target-00000006 Standard_D2ds_v5 18 128 P10
+end: 2026-11-26T08:19:59Z

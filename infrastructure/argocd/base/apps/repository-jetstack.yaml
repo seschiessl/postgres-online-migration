@@ -1,0 +1,15 @@
+# Registers the OCI registry of the cert-manager chart, see repositories.yaml.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oci-jetstack
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+stringData:
+  name: jetstack
+  url: quay.io/jetstack/charts
+  type: helm
+  enableOCI: "true"

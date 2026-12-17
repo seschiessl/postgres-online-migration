@@ -1,0 +1,47 @@
+{
+  "id": "86dd76e8-828a-4e93-9d94-658da225464b",
+  "status": "stopped",
+  "request": {
+    "baseUrl": "http://migration-router.migration-router.svc/api/v1",
+    "scenario": {
+      "arrivalRatePerSecond": 20,
+      "duration": "PT18000S",
+      "maxInFlight": 500,
+      "requestTimeoutMs": 5000,
+      "seed": 3,
+      "warmup": "PT120S"
+    },
+    "description": "i3b, rate 20/s, load seed 3"
+  },
+  "finishedAt": "2026-11-26T06:33:04.144122333Z",
+  "startedAt": "2026-11-26T06:21:20.987223456Z",
+  "summary": {
+    "errorsByCode": {},
+    "failed": 0,
+    "reads": {
+      "failed": 0,
+      "latencyMs": {
+        "max": 22.2,
+        "p50": 3.5,
+        "p95": 5.7,
+        "p99": 7.1
+      },
+      "requests": 8728
+    },
+    "requests": 11661,
+    "requestsByDatabase": {
+      "quelle": 9090,
+      "ziel": 2571
+    },
+    "writes": {
+      "failed": 0,
+      "latencyMs": {
+        "max": 22.3,
+        "p50": 7.9,
+        "p95": 11.8,
+        "p99": 13.3
+      },
+      "requests": 2933
+    }
+  }
+}

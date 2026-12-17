@@ -1,0 +1,3 @@
+misconfigurations:
+  - id: AZU-0013
+    statement: "The example creates a throwaway Key Vault to show the wiring; real callers pass their own hardened vault."

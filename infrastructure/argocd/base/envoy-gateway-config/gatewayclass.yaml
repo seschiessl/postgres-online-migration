@@ -1,0 +1,13 @@
+# Gateways of this class get an internal load balancer. A Gateway is added with the
+# application that needs it, there is none yet and so no proxy and no load balancer rule.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: envoy-internal
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: internal
+    namespace: envoy-gateway-system

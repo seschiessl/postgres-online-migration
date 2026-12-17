@@ -1,0 +1,19 @@
+08:24:46  the token from az is valid for 1185 s
+08:24:46  checking the preconditions
+08:24:50  schema version 1 on both sides, target empty, no replication objects, owner of the tables "id-mailbox-proto-source-gerwestce-001"
+08:24:51  publication i1_pub on the source (with migration.marker for the probe)
+08:24:51  event anfangskopie_start (create subscription, copy_data)
+psql:<stdin>:1: NOTICE:  created replication slot "i1_sub" on publisher
+08:24:52  subscription i1_sub on the target
+08:24:52  probe of the lag started (one row per 1 s in migration.marker of the source)
+08:24:52  waiting for the copy of the tables (the source keeps taking writes)
+08:25:02  tables ready 8/9, slot reserved, lag 7504 B, held back 405488 B
+08:25:13  tables ready 8/9, slot reserved, lag 4320 B, held back 91680 B
+08:25:23  tables ready 8/9, slot reserved, lag 0 B, held back 356968 B
+08:25:34  tables ready 9/9, slot reserved, lag 3816 B, held back 633328 B
+08:25:34  event anfangskopie_ende (copy took 43 s)
+08:25:34  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+08:27:39  event abbruch (i1: aborted on request at after_hold (ABORT_AT), the source stays leading)
+08:27:39  probe of the lag stopped
+08:27:39  removing the subscription, the slot, the publication and the schemas migration
+08:27:41  slots left on the source: 0

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: migration-router
+  labels:
+    # Pods that are not restricted (root, privileges, no seccomp profile) are refused.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

@@ -1,0 +1,9 @@
+tabelle,zeilen_quelle,zeilen_ziel,pruefsumme_quelle,pruefsumme_ziel,fehlende_schluessel,zusaetzliche_schluessel,fk_verletzungen,sequenz_ok,ergebnis,ausgeschlossene_schluessel
+app_user,7000,7000,896c66e98346a714ec0414e0e0f86e10,896c66e98346a714ec0414e0e0f86e10,0,0,0,ja,ok,
+mailbox,7000,7000,e66f995b5bb7f2c549c37110ef8fbf3e,e66f995b5bb7f2c549c37110ef8fbf3e,0,0,0,,ok,
+folder,49000,49000,78ca58a5783b6319cccbd6849b4bdc5d,78ca58a5783b6319cccbd6849b4bdc5d,0,0,0,ja,ok,
+label,35000,35000,b6c4e671bab273d2f5b2520e07f6823f,b6c4e671bab273d2f5b2520e07f6823f,0,0,0,ja,ok,
+message,353295,353295,5e548bea1303875e4638f467284bd873,5e548bea1303875e4638f467284bd873,0,0,0,ja,ok,
+message_recipient,881728,881728,714c0afbb3d74bd55ce8b529d444bce8,714c0afbb3d74bd55ce8b529d444bce8,0,0,0,ja,ok,
+message_label,115296,115296,491cf556cfe071ce713d5480c5c4912c,491cf556cfe071ce713d5480c5c4912c,0,0,0,,ok,
+attachment,35047,35047,d4e6129804694e00617392f442781344,d4e6129804694e00617392f442781344,0,0,0,ja,ok,

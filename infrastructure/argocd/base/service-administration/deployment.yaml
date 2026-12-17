@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-administration
+  namespace: service-administration
+spec:
+  replicas: 1
+  # The volume can only be used by one pod: the old one stops before the new one starts.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: service-administration
+  template:
+    metadata:
+      labels:
+        app: service-administration
+        # The webhook of workload identity adds the token of the service account to the pod.
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: service-administration
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # Built from the repository service-administration (GitHub Actions) and pushed as service-administration:main on
+          # every merge. Pinned by digest: Renovate proposes the new digest of the tag as a pull request.
+          image: crshared0000000b.azurecr.io/service-administration:main@sha256:3720a4906ceedf30f03baf5aef074a2885cf0abc05f9e67c8cffce36cd7eaad1
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # Both databases by alias, in both environments: the experiments run from one of them and verify and check
+            # the databases of both (the verification of a load run, the consistency check between source and target).
+            # By address, the same everywhere: the private zone of one network is not linked to the other (the servers
+            # have these fixed addresses in their subnets, tf-az-proto-source and tf-az-proto-target). Every server has
+            # a role for the administration identity of both environments. No password.
+            - name: ADMINISTRATION_DATABASES_SOURCE_URL
+              value: "jdbc:postgresql://10.10.2.4:5432/mailbox?sslmode=require&authenticationPluginClassName=com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin"
+            - name: ADMINISTRATION_DATABASES_SOURCE_USERNAME
+              value: environment
+            # The servers have 50 connections, 10 of them reserved (see the pool of the mailbox service). A pool is
+            # opened when its database is first used. 6 are enough for the 4 workers of a seed and the statistics.
+            - name: ADMINISTRATION_DATABASES_SOURCE_POOLSIZE
+              value: "6"
+            - name: ADMINISTRATION_DATABASES_TARGET_URL
+              value: "jdbc:postgresql://10.20.2.4:5432/mailbox?sslmode=require&authenticationPluginClassName=com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin"
+            - name: ADMINISTRATION_DATABASES_TARGET_USERNAME
+              value: environment
+            - name: ADMINISTRATION_DATABASES_TARGET_POOLSIZE
+              value: "6"
+            - name: ADMINISTRATION_DATA_DIR
+              value: /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 1Gi
+          # Spring Boot with the Flyway migration needs a while on the first start.
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 10
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: data
+          persistentVolumeClaim:
+            claimName: service-administration-data

@@ -1,0 +1,20 @@
+{
+  "name": "mailbox-source",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "pg-src",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "lab",
+    "database.dbname": "mailbox",
+    "topic.prefix": "mb",
+    "plugin.name": "pgoutput",
+    "slot.name": "lab_slot",
+    "publication.name": "lab_pub",
+    "publication.autocreate.mode": "filtered",
+    "schema.include.list": "public",
+    "table.exclude.list": "public.flyway_schema_history",
+    "snapshot.mode": "initial",
+    "tasks.max": "1"
+  }
+}

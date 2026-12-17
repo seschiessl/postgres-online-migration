@@ -1,0 +1,35 @@
+# Kafka Connect with Debezium for iterations 2 and 3 of the migration experiments (tool-migration). Only in PROTO
+# TARGET, and off (0 replicas) until the scripts of an experiment scale it up: the cluster has little memory to spare.
+# Wave 3: after the gateway and the services.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kafka-connect
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:seschiessl/argocd-proto.git
+    targetRevision: HEAD
+    path: clusters/proto-target/kafka-connect
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kafka-connect
+  # The scripts scale the worker to 1 for a run and back to 0: that is not a difference to undo.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: kafka-connect
+      jsonPointers:
+        - /spec/replicas
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true
+      - RespectIgnoreDifferences=true

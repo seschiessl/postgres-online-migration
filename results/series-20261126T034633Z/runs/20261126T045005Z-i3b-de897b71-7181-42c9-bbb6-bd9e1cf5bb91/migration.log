@@ -1,0 +1,77 @@
+04:54:14  checking the preconditions
+04:54:23  schema version 1 on both sides, target empty, run 20261126045414
+04:54:24  marker table and publication i3_20261126045414 on the source
+04:54:24  schema migration on the target
+04:55:08  Kafka Connect is up
+04:55:24  the consumer runs (run i3b-20261126045414, topics i3-20261126045414.*)
+04:55:24  event anfangskopie_start (i3b: source connector created, snapshot)
+04:55:26  source connector i3-source-20261126045414 runs
+04:55:26  waiting for the snapshot (the source keeps taking writes)
+04:55:38  start marker inserted
+04:55:38  probe of the lag started (one row per 1 s in migration.marker of the source)
+04:55:38  consumer SNAPSHOT, snapshot rows 1000, lag 0 ms, slot reserved, held back 277904 B
+04:55:50  consumer SNAPSHOT, snapshot rows 13360, lag 0 ms, slot reserved, held back 4195720 B
+04:56:01  consumer SNAPSHOT, snapshot rows 43425, lag 0 ms, slot reserved, held back 4562840 B
+04:56:13  consumer SNAPSHOT, snapshot rows 174517, lag 0 ms, slot reserved, held back 681456 B
+04:56:24  consumer SNAPSHOT, snapshot rows 209165, lag 0 ms, slot reserved, held back 919360 B
+04:56:35  consumer SNAPSHOT, snapshot rows 210029, lag 0 ms, slot reserved, held back 330424 B
+04:56:47  consumer SNAPSHOT, snapshot rows 211033, lag 0 ms, slot reserved, held back 249072 B
+04:56:58  consumer SNAPSHOT, snapshot rows 211979, lag 0 ms, slot reserved, held back 160504 B
+04:57:10  consumer STREAM, snapshot rows 212976, lag 0 ms, slot reserved, held back 77552 B
+04:57:21  consumer STREAM, snapshot rows 212976, lag 0 ms, slot reserved, held back 265320 B
+04:57:33  consumer STREAM, snapshot rows 212976, lag 0 ms, slot reserved, held back 472696 B
+04:57:33  event anfangskopie_ende (snapshot, start marker and a lag of 0 ms: 129 s)
+04:57:33  note k4_fk_verletzungen_mitte (0)
+04:57:33  K4 in the middle of the stream: 0 foreign key violations on the target (0 s)
+04:57:33  ongoing replication for 120 s (the phase between the end of the copy and the freeze)
+04:59:37  preparing the flip: the sequences of the target 1000000 ahead of the source, triggers for the rows of the application
+04:59:38  triggers on the tables of the target: 8
+04:59:39  the consumer applies late transactions of the source as TARGET_LEADS
+04:59:40  note lag_beim_umschalten_ms (0)
+04:59:40  probe of the lag stopped
+04:59:40  event umschalten_start (router to the target, the source is written until it is frozen)
+04:59:44  router now: target
+04:59:44  event umschalten_ende (answers carry X-Database: target)
+04:59:44  write freeze of https://mailbox.proto-source.seschiessl.de/api/v1: true
+04:59:44  event schreibstopp (i3b: the source refuses writes, 4 s after the flip)
+04:59:46  end marker inserted 2 s after the freeze
+04:59:48  event lag_null (i3b: the consumer has applied the end marker, 4 s after the freeze of the source)
+04:59:48  the target has led for 8 s
+04:59:48  snapshot 00000010-00000D68-1 of the target exported, the session stays open until the checks are done
+04:59:49  event trigger_entfernt (i3b: snapshot exported, triggers dropped in 1 attempt(s) and 159 ms in the database, 1 s after the end marker)
+04:59:49  note trigger_entfernt_s (1)
+04:59:49  note trigger_drop_ms (159)
+04:59:49  note trigger_drop_versuche (1)
+04:59:49  arrivals of the probe: 269 rows in verzoegerung.csv
+04:59:49  note uebersprungen_vor_start (0)
+04:59:50  note k4_fk_verletzungen_ende (0)
+04:59:50  foreign key violations on the target at the end: 0
+04:59:50  note konflikte_uebersprungen (0)
+04:59:50  note konflikte_verletzt (0)
+04:59:50  note target_writes_zeilen (91)
+04:59:51  note zaehler_abweichungen_quelle (0)
+04:59:51  note zaehler_abweichungen_ziel (0)
+04:59:51  note zeilen_quelle (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51545,message_label=16529,message_recipient=128022)
+04:59:51  note zeilen_ziel (app_user=1000,attachment=4960,folder=7000,label=5000,mailbox=1000,message=51559,message_label=16529,message_recipient=128056)
+04:59:51  counters off: source 0, target 0 mailboxes; the target has rows that the source does not have (written there after the flip)
+04:59:51  waiting for the end of the load before the checks
+05:01:53  consistency check 672a0a55-f3cb-46ec-88a4-cf431713b0e6 in snapshot 00000010-00000D68-1
+05:03:00  note konsistenz_ergebnis (ok)
+05:03:00  note konsistenz_s (67)
+05:03:00  consistency check: ok (67 s)
+05:03:01  removing the consumer, the connector, the slot, the publication, the helper schemas and the topics of the run
+05:03:02  the consumer stopped
+05:03:11  topic __debezium-heartbeat.i3-20261126045414 deleted
+05:03:11  topic i3-20261126045414.migration.marker deleted
+05:03:11  topic i3-20261126045414.notifications deleted
+05:03:12  topic i3-20261126045414.public.app_user deleted
+05:03:12  topic i3-20261126045414.public.attachment deleted
+05:03:12  topic i3-20261126045414.public.folder deleted
+05:03:12  topic i3-20261126045414.public.label deleted
+05:03:13  topic i3-20261126045414.public.mailbox deleted
+05:03:13  topic i3-20261126045414.public.message deleted
+05:03:13  topic i3-20261126045414.public.message_label deleted
+05:03:13  topic i3-20261126045414.public.message_recipient deleted
+05:03:14  topic i3-20261126045414.transaction deleted
+05:03:14  Kafka Connect stopped
+05:03:15  slots left on the source: 0

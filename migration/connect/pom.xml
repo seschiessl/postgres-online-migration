@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Only used to download the plugin and what it needs: see the Dockerfile. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>de.seschiessl.migration</groupId>
+  <artifactId>connect-azure-plugin</artifactId>
+  <version>0</version>
+  <dependencies>
+    <!-- The same plugin and version as the services: the JDBC driver asks it for the password of every new
+         connection (workload identity in the cluster). -->
+    <dependency>
+      <groupId>com.azure</groupId>
+      <artifactId>azure-identity-extensions</artifactId>
+      <version>1.3.1</version>
+    </dependency>
+  </dependencies>
+</project>

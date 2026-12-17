@@ -1,0 +1,8 @@
+# service-mailbox in PROTO TARGET: base/mailbox with the values of the environment.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../base/service-mailbox
+  - ../environment
+components:
+  - ../../../base/environment

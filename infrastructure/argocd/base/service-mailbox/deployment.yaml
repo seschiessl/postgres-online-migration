@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-mailbox
+  namespace: service-mailbox
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: service-mailbox
+  template:
+    metadata:
+      labels:
+        app: service-mailbox
+        # The webhook of workload identity adds the token of the service account to the pod.
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: service-mailbox
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # Built from the repository service-mailbox (GitHub Actions) and pushed as service-mailbox:main on every merge.
+          # Pinned by digest: Renovate proposes the new digest of the tag as a pull request.
+          image: crshared0000000b.azurecr.io/service-mailbox:main@sha256:ec0ecdcc8e808bbc782aba88db804be5ac59952727cdf61c6346d577cb88373e
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # No password: the plugin signs in with a token of the workload identity.
+            - name: MAILBOX_DB_URL
+              value: "jdbc:postgresql://environment.invalid:5432/mailbox?sslmode=require&authenticationPluginClassName=com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin"
+            # The name of the identity is the name of its role in the database.
+            - name: MAILBOX_DB_USER
+              value: environment
+            # The value of the header X-Database of every answer.
+            - name: MAILBOX_DATABASE_ROLE
+              value: environment
+            # The PostgreSQL servers are the smallest burstable size: 50 connections, 10 of them reserved, and Terraform
+            # (the roles), the administration service and Azure's own processes need some. A pool holds all of its
+            # connections open, so 20 was almost half of the server. At 50 requests a second with queries of about 10 ms
+            # about one connection is busy, 8 are plenty.
+            - name: MAILBOX_DB_POOL_SIZE
+              value: "8"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
+          # Spring Boot with the Flyway migration needs a while on the first start.
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 10
+      volumes:
+        - name: tmp
+          emptyDir: {}

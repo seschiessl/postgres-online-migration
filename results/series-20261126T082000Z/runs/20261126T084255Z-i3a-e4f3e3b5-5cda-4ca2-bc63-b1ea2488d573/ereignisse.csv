@@ -1,0 +1,6 @@
+zeit_utc,ereignis,details
+2026-11-26T08:44:58.342Z,lauf_start,"i3a"
+2026-11-26T08:48:10.193Z,anfangskopie_start,"i3a: source connector created, snapshot"
+2026-11-26T08:50:07.652Z,anfangskopie_ende,"snapshot, start marker and a lag of 0 ms: 117 s"
+2026-11-26T08:52:12.014Z,abbruch,"i3a: aborted on request at after_hold (ABORT_AT), the source stays leading"
+2026-11-26T08:54:12.258Z,lauf_ende,"i3a"

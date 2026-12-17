@@ -1,0 +1,19 @@
+{
+  "name": "mailbox-sink",
+  "config": {
+    "connector.class": "io.debezium.connector.jdbc.JdbcSinkConnector",
+    "connection.url": "jdbc:postgresql://pg-tgt:5432/mailbox",
+    "connection.username": "postgres",
+    "connection.password": "lab",
+    "topics.regex": "mb\\.public\\..*",
+    "transforms": "route",
+    "transforms.route.type": "org.apache.kafka.connect.transforms.RegexRouter",
+    "transforms.route.regex": "mb\\.public\\.(.*)",
+    "transforms.route.replacement": "$1",
+    "insert.mode": "upsert",
+    "primary.key.mode": "record_key",
+    "delete.enabled": "true",
+    "schema.evolution": "none",
+    "tasks.max": "1"
+  }
+}

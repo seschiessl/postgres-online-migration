@@ -1,0 +1,72 @@
+# cert-manager: issues and renews the wildcard certificate of the domain.
+# Version 1.21 supports Kubernetes 1.33 to 1.36.
+# The diff is computed by the API server (server-side apply in dry-run), so the defaults that it
+# fills in (Gateway API) do not show up as a difference that never goes away.
+# The mutation webhooks are included, for what the dry run can see.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  source:
+    repoURL: quay.io/jetstack/charts
+    chart: cert-manager
+    targetRevision: v1.21.3
+    helm:
+      releaseName: cert-manager
+      valuesObject:
+        crds:
+          enabled: true
+        # The webhook of Azure workload identity adds the token of the service account to
+        # labeled pods. cert-manager exchanges it for a token of the identity that writes the
+        # challenge records of Azure DNS (tf-az-proto-source, dns.tf), there is no secret.
+        podLabels:
+          azure.workload.identity/use: "true"
+        # The domain is a private zone in the virtual network and a public zone for the
+        # challenge. The self-check of the DNS-01 challenge has to ask public resolvers,
+        # the resolver of the virtual network would answer from the private zone.
+        extraArgs:
+          - --dns01-recursive-nameservers-only
+          - --dns01-recursive-nameservers=1.1.1.1:53,9.9.9.9:53
+        resources:
+          requests: {cpu: 25m, memory: 64Mi}
+        webhook:
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+        cainjector:
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+  # AKS adds a namespace selector (control-plane, kubernetes.azure.com/managedby) to every
+  # webhook configuration afterwards, from its own controller and not at admission. The
+  # server-side dry run of Argo CD would remove it again, which shows up as a different
+  # selector and as a higher metadata.generation. Neither is what this application is about.
+  ignoreDifferences:
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      name: cert-manager-webhook
+      jqPathExpressions:
+        - .webhooks[]?.namespaceSelector
+      jsonPointers:
+        - /metadata/generation
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      name: cert-manager-webhook
+      jqPathExpressions:
+        - .webhooks[]?.namespaceSelector
+      jsonPointers:
+        - /metadata/generation
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

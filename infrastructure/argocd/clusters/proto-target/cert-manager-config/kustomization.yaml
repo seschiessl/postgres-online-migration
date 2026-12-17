@@ -1,0 +1,8 @@
+# cert-manager-config in PROTO TARGET: base/cert-manager-config with the values of the environment.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../base/cert-manager-config
+  - ../environment
+components:
+  - ../../../base/environment

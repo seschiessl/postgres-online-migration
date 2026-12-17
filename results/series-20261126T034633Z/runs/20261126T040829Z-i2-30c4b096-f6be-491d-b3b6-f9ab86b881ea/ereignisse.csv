@@ -1,0 +1,9 @@
+zeit_utc,ereignis,details
+2026-11-26T04:10:32.866Z,lauf_start,"i2"
+2026-11-26T04:13:32.742Z,anfangskopie_start,"i2: source connector and JDBC sink created, snapshot"
+2026-11-26T04:15:58.909Z,anfangskopie_ende,"snapshot and sink: 146 s"
+2026-11-26T04:17:59.118Z,schreibstopp,"i2: writes refused until the router points to the target"
+2026-11-26T04:18:23.029Z,lag_null,"i2: Debezium and the sink have everything up to BA/88616240, 24 s after the freeze"
+2026-11-26T04:18:24.025Z,umschalten_start,"router to the target"
+2026-11-26T04:18:27.568Z,umschalten_ende,"answers carry X-Database: target"
+2026-11-26T04:20:40.488Z,lauf_ende,"i2"

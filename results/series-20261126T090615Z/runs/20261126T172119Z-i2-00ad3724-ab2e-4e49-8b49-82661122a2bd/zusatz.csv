@@ -1,0 +1,4 @@
+zeit_utc,ereignis,details
+2026-11-26T17:42:34Z,fk_validierung_s,"1"
+2026-11-26T18:01:37Z,konsistenz_ergebnis,"ok"
+2026-11-26T18:01:37Z,konsistenz_s,"1010"

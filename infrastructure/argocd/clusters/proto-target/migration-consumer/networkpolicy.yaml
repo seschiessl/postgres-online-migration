@@ -1,0 +1,10 @@
+# Only the scripts of tool-migration talk to the consumer (GET /status, through kubectl port-forward or exec), nothing in the cluster
+# does. It talks out: Confluent Cloud and the PostgreSQL server of this environment.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: no-ingress
+  namespace: migration-consumer
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]

@@ -1,0 +1,259 @@
+# The values of an environment (PROTO SOURCE, PROTO TARGET) in the manifests of base/. Every overlay in clusters/<environment>/
+# includes this component and the directory ../environment with the ConfigMap that holds the values; the replacements put
+# them where the placeholders are. A value that differs between the environments is added in three places: the placeholder in
+# base/, a rule here, a key in clusters/<environment>/environment/environment.yaml (kubectl kustomize shows the result).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+replacements:
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.databaseUrl
+    targets:
+      - select:
+          kind: Deployment
+          name: service-mailbox
+        fieldPaths:
+          - spec.template.spec.containers.[name=app].env.[name=MAILBOX_DB_URL].value
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.mailboxIdentityName
+    targets:
+      - select:
+          kind: Deployment
+          name: service-mailbox
+        fieldPaths:
+          - spec.template.spec.containers.[name=app].env.[name=MAILBOX_DB_USER].value
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.role
+    targets:
+      - select:
+          kind: Deployment
+          name: service-mailbox
+        fieldPaths:
+          - spec.template.spec.containers.[name=app].env.[name=MAILBOX_DATABASE_ROLE].value
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.administrationIdentityName
+    targets:
+      - select:
+          kind: Deployment
+          name: service-administration
+        fieldPaths:
+          - spec.template.spec.containers.[name=app].env.[name=ADMINISTRATION_DATABASES_SOURCE_USERNAME].value
+          - spec.template.spec.containers.[name=app].env.[name=ADMINISTRATION_DATABASES_TARGET_USERNAME].value
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.mailboxIdentityClientId
+    targets:
+      - select:
+          kind: ServiceAccount
+          name: service-mailbox
+        fieldPaths:
+          - metadata.annotations.[azure.workload.identity/client-id]
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.administrationIdentityClientId
+    targets:
+      - select:
+          kind: ServiceAccount
+          name: service-administration
+        fieldPaths:
+          - metadata.annotations.[azure.workload.identity/client-id]
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.mailboxHost
+    targets:
+      - select:
+          kind: HTTPRoute
+          name: service-mailbox
+        fieldPaths:
+          - spec.hostnames.0
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.administrationHost
+    targets:
+      - select:
+          kind: HTTPRoute
+          name: service-administration
+        fieldPaths:
+          - spec.hostnames.0
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.mailHost
+    targets:
+      - select:
+          kind: HTTPRoute
+          name: app-mailbox
+        fieldPaths:
+          - spec.hostnames.0
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.appAdministrationHost
+    targets:
+      - select:
+          kind: HTTPRoute
+          name: app-administration
+        fieldPaths:
+          - spec.hostnames.0
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.argocdHost
+    targets:
+      - select:
+          kind: HTTPRoute
+          name: argocd
+        fieldPaths:
+          - spec.hostnames.0
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.gatewayIp
+    targets:
+      - select:
+          kind: EnvoyProxy
+        fieldPaths:
+          - spec.provider.kubernetes.envoyService.annotations.[service.beta.kubernetes.io/azure-load-balancer-ipv4]
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.wildcardName
+    targets:
+      - select:
+          kind: Certificate
+        fieldPaths:
+          - metadata.name
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.wildcardSecretName
+    targets:
+      - select:
+          kind: Certificate
+        fieldPaths:
+          - spec.secretName
+      - select:
+          kind: Gateway
+        fieldPaths:
+          - spec.listeners.0.tls.certificateRefs.0.name
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.wildcardHostname
+    targets:
+      - select:
+          kind: Certificate
+        fieldPaths:
+          - spec.dnsNames.0
+      - select:
+          kind: Gateway
+        fieldPaths:
+          - spec.listeners.0.hostname
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.dnsZone
+    targets:
+      - select:
+          kind: ClusterIssuer
+        fieldPaths:
+          - spec.acme.solvers.0.dns01.azureDNS.hostedZoneName
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.resourceGroup
+    targets:
+      - select:
+          kind: ClusterIssuer
+        fieldPaths:
+          - spec.acme.solvers.0.dns01.azureDNS.resourceGroupName
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.subscriptionId
+    targets:
+      - select:
+          kind: ClusterIssuer
+        fieldPaths:
+          - spec.acme.solvers.0.dns01.azureDNS.subscriptionID
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.certManagerClientId
+    targets:
+      - select:
+          kind: ClusterIssuer
+        fieldPaths:
+          - spec.acme.solvers.0.dns01.azureDNS.managedIdentity.clientID
+  - source:
+      kind: ConfigMap
+      name: environment
+      fieldPath: data.cluster
+    targets:
+      - select:
+          kind: Application
+          name: service-administration
+        fieldPaths:
+          - spec.source.path
+        options:
+          delimiter: "/"
+          index: 1
+      - select:
+          kind: Application
+          name: app-administration
+        fieldPaths:
+          - spec.source.path
+        options:
+          delimiter: "/"
+          index: 1
+      - select:
+          kind: Application
+          name: app-mailbox
+        fieldPaths:
+          - spec.source.path
+        options:
+          delimiter: "/"
+          index: 1
+      - select:
+          kind: Application
+          name: cert-manager-config
+        fieldPaths:
+          - spec.source.path
+        options:
+          delimiter: "/"
+          index: 1
+      - select:
+          kind: Application
+          name: envoy-gateway-config
+        fieldPaths:
+          - spec.source.path
+        options:
+          delimiter: "/"
+          index: 1
+      - select:
+          kind: Application
+          name: service-mailbox
+        fieldPaths:
+          - spec.source.path
+        options:
+          delimiter: "/"
+          index: 1
+      - select:
+          kind: Application
+          name: routes
+        fieldPaths:
+          - spec.source.path
+        options:
+          delimiter: "/"
+          index: 1

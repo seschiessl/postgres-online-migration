@@ -1,0 +1,28 @@
+# What Envoy Gateway needs to be useful: a GatewayClass that puts the proxies behind an
+# internal load balancer. Wave 1: after the CRDs of the application above exist.
+# The diff is computed by the API server (server-side apply in dry-run), so the defaults that it
+# fills in (Gateway API) do not show up as a difference that never goes away.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: envoy-gateway-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:seschiessl/argocd-proto.git
+    targetRevision: main
+    path: clusters/environment/envoy-gateway-config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: envoy-gateway-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

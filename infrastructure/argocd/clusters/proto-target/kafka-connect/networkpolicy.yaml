@@ -1,0 +1,10 @@
+# Nothing talks to Kafka Connect: its REST interface is reached with kubectl (exec or port-forward) by the scripts of
+# tool-migration. It talks out: Confluent Cloud, the PostgreSQL server of PROTO SOURCE (peering) and the one here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: no-ingress
+  namespace: kafka-connect
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
