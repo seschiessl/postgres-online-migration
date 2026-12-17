@@ -1,0 +1,22 @@
+{
+  "upload_type": "software",
+  "title": "Online migration of PostgreSQL to a managed service",
+  "description": "<p>Artifact of the bachelor's thesis <em>Unterbrechungsfreie Live-Migration von PostgreSQL-Datenbanken: Entwurf und Evaluation von Migrationsverfahren nach dem Design-Science-Research-Ansatz</em> (IU Internationale Hochschule, B.Sc. Informatik, 2026): scripts of the migration procedures in three iterations (native logical replication; Debezium, Kafka and the Debezium JDBC sink; Debezium, Kafka and an own consumer that applies whole source transactions in commit order), the sample application with load generator and consistency check, the test environment on Azure (Terraform, Argo CD) and the measurements of the final series at 1 GB and 10 GB. The state at the submission of the thesis is the release v1.0-thesis (doi:10.5281/zenodo.25344975). Azure and Entra IDs are replaced by placeholders.</p>",
+  "creators": [
+    {
+      "name": "Schießl, Sebastian",
+      "affiliation": "IU Internationale Hochschule"
+    }
+  ],
+  "license": "Apache-2.0",
+  "language": "eng",
+  "keywords": [
+    "PostgreSQL",
+    "online migration",
+    "change data capture",
+    "Debezium",
+    "Kafka",
+    "Azure Database for PostgreSQL",
+    "design science research"
+  ]
+}
